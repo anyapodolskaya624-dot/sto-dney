@@ -224,13 +224,32 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-b
 .wd{background:var(--surface);border-radius:12px;padding:8px 4px;text-align:center;font-size:11px;line-height:1.25;min-width:0}
 .wd b{display:block;font-size:13px}
 .wd.now{box-shadow:inset 0 0 0 2px var(--accent)}
-.wd .wt{color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:clip}
+.wd .wt{color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:clip;font-size:10px;letter-spacing:-.02em}
 .phase{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .phase:first-of-type{border-top:0}
 .phase .pn{font-family:var(--font-display);font-weight:700;font-size:22px;width:34px;color:var(--muted)}
 .phase.cur .pn{color:var(--accent)}
 .phase h4{margin:0 0 2px;font-size:15px}
 details.ex{border-top:1px solid var(--line);padding:10px 0}
+.alist>.al:first-child{border-top:0}
+.al{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line)}
+.al>span:nth-child(2){min-width:0}
+.ai{width:36px;height:36px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;flex:none}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.al .an{display:block;font-weight:700;overflow-wrap:anywhere}
+.al .am{display:block;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.al .av{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mv-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:14px;font-variant-numeric:tabular-nums}
+.mv-top b{font-family:var(--font-display);font-size:22px}
+.qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qgrid .qbtn{padding:12px 4px 10px}
+.qgrid .qbtn small{display:block;font-weight:600;color:var(--muted);font-size:11px;margin-top:1px}
+.qbtn .ico{width:26px;height:26px}
+.act-h{display:flex;align-items:center;gap:10px}
+.act-h h2{font-family:var(--font-display);font-size:18px;font-weight:700}
+.act-h h2 .muted{font-family:var(--font-body);font-size:14px;font-weight:700}
+#af-err:empty{display:none}
+.hday .row{margin-bottom:2px}
 details.ex summary{font-weight:700;cursor:pointer}
 details.ex p{margin-top:6px;font-size:14px}
 details.ex .e{color:var(--muted);font-size:13.5px}
@@ -572,10 +591,10 @@ const BASE = BASE_RAW.concat(window.FOODS_EXTRA || []).map((r, i) => ({
 
 /* ---------- challenge program ---------- */
 const PHASES = [
-  {n:1, from:1, to:14, name:'Включаемся', walk:20, long:30, steps:5000, habit:'Записывать всё, что съедено, сразу. Пить воду.'},
-  {n:2, from:15, to:42, name:'Привычка', walk:30, long:40, steps:6500, habit:'Белок в каждом приёме пищи (творог, яйца, мясо, рыба, бобовые).'},
-  {n:3, from:43, to:70, name:'Крепнем', walk:35, long:50, steps:8000, habit:'Овощи - половина тарелки в обед и ужин.'},
-  {n:4, from:71, to:100, name:'Форма', walk:40, long:60, steps:9000, habit:'Сон 7 часов и больше, еда на завтра продумана с вечера.'}
+  {n:1, from:1, to:14, name:'Включаемся', walk:20, long:30, habit:'Записывать всё, что съедено, сразу. Пить воду.'},
+  {n:2, from:15, to:42, name:'Привычка', walk:30, long:40, habit:'Белок в каждом приёме пищи (творог, яйца, мясо, рыба, бобовые).'},
+  {n:3, from:43, to:70, name:'Крепнем', walk:35, long:50, habit:'Овощи - половина тарелки в обед и ужин.'},
+  {n:4, from:71, to:100, name:'Форма', walk:40, long:60, habit:'Сон 7 часов и больше, еда на завтра продумана с вечера.'}
 ];
 const phaseOf = d => PHASES.find(p => d >= p.from && d <= p.to) || (d < 1 ? PHASES[0] : PHASES[3]);
 
@@ -646,10 +665,27 @@ function dayPlan(d){
   if (TEST_DAYS.includes(d)) return {kind:'test', title:'Контрольный день', sub:'Три коротких теста и замеры', ph};
   const i = (d - 1) % 7, even = Math.floor((d - 1) / 7) % 2 === 0;
   if (i === 0 || i === 2 || i === 4){ const ab = i === 2 ? (even ? 'B' : 'A') : (even ? 'A' : 'B'); return {kind:'strength', ab, title:'Сила ' + (ab === 'A' ? 'А' : 'Б'), sub: ab === 'A' ? 'Ноги, грудь, мышцы кора' : 'Ноги, спина, мышцы кора', ph}; }
-  if (i === 1) return {kind:'walk', min:ph.walk, title:'Прогулка', sub:ph.walk + ' минут быстрым шагом', ph};
-  if (i === 5) return {kind:'walk', long:true, min:ph.long, title:'Длинная прогулка', sub:ph.long + ' минут', ph};
-  if (i === 3) return {kind:'light', min:Math.max(15, ph.walk - 10), title:'Лёгкий день', sub:'Растяжка и спокойная прогулка', ph};
+  if (i === 1) return {kind:'walk', min:ph.walk, title:'Кардио', sub:ph.walk + ' минут ходьбы: дорожка, степпер или улица', ph};
+  if (i === 5) return {kind:'walk', long:true, min:ph.long, title:'Длинное кардио', sub:ph.long + ' минут ходьбы: дорожка, степпер или улица', ph};
+  if (i === 3) return {kind:'light', min:Math.max(15, ph.walk - 10), title:'Лёгкий день', sub:'Растяжка и спокойная ходьба', ph};
   return {kind:'recovery', title:'Восстановление', sub:'Мобильность и растяжка, 10 минут', ph};
+}
+// Тренировки приложения на выбор, не по расписанию дня. Нагрузка - по текущему этапу.
+const PICKS = [
+  {k:'A', title:'Сила А', sub:'Ноги, грудь, мышцы кора'},
+  {k:'B', title:'Сила Б', sub:'Ноги, спина, мышцы кора'},
+  {k:'walk', title:'Кардио с таймером', sub:'Ходьба на дорожке, степпере, дома на месте или на улице'},
+  {k:'light', title:'Лёгкий день', sub:'Растяжка и спокойная ходьба'},
+  {k:'recovery', title:'Мобильность и растяжка', sub:'Суставы и спина, на полу'},
+  {k:'morning', title:'Утренний старт', sub:'Когда сил совсем нет: засчитается как минимум дня'}
+];
+function planFor(d, pick){
+  if (!pick) return dayPlan(d);
+  const ph = phaseOf(d), x = PICKS.find(o => o.k === pick) || PICKS[0];
+  if (pick === 'A' || pick === 'B') return {kind:'strength', ab:pick, title:x.title, sub:x.sub, ph};
+  if (pick === 'walk') return {kind:'walk', min:ph.walk, title:'Кардио', sub:ph.walk + ' минут ходьбы', ph};
+  if (pick === 'light') return {kind:'light', min:Math.max(15, ph.walk - 10), title:x.title, sub:x.sub, ph};
+  return {kind:'recovery', title:x.title, sub:x.sub, ph};
 }
 function expand(list, rest){
   const out = [];
@@ -664,7 +700,7 @@ function expand(list, rest){
 const sect = (name, arr) => arr.map(s => Object.assign({section:name}, s));
 function buildSession(d, mode){
   if (mode === 'morning') return {title:'Утренний старт', kind:'morning', level:'min', steps:sect('Минимум дня', expand(MORNING))};
-  const p = dayPlan(d), cfg = STR[p.ph.n]; let steps = [];
+  const p = planFor(d, mode), cfg = STR[p.ph.n]; let steps = [];
   if (p.kind === 'strength'){
     steps.push(...sect('Разминка', expand(WARMUP)));
     for (let r = 1; r <= cfg.rounds; r++){
@@ -673,10 +709,10 @@ function buildSession(d, mode){
     }
     steps.push(...sect('Заминка', expand(COOLDOWN)));
   } else if (p.kind === 'walk'){
-    steps.push({kind:'walk', sec:p.min * 60, title:p.title, intervals:p.ph.n >= 3, section:'Прогулка'});
+    steps.push({kind:'walk', sec:p.min * 60, title:p.title, intervals:p.ph.n >= 3, section:'Кардио'});
   } else if (p.kind === 'light'){
     steps.push(...sect('Растяжка', expand(MOBILITY.slice(0, 5))));
-    steps.push({kind:'walk', sec:p.min * 60, title:'Спокойная прогулка', section:'Прогулка'});
+    steps.push({kind:'walk', sec:p.min * 60, title:'Спокойная ходьба', section:'Ходьба'});
   } else if (p.kind === 'recovery'){
     steps.push(...sect('Мобильность', expand(MOBILITY)));
   } else if (p.kind === 'test'){
@@ -689,6 +725,89 @@ function buildSession(d, mode){
 function sessionMinutes(sess){
   let s = 0; sess.steps.forEach(x => { s += x.kind === 'reps' ? (x.reps || 8) * 3.2 * (x.perSide ? 2 : 1) + 8 : x.kind === 'watch' ? 45 : (x.sec || 0) + (x.kind === 'time' ? 5 : 0); });
   return Math.max(5, Math.round(s / 60));
+}
+const PM = {};
+function planMinutes(d){ d = Math.max(1, Math.min(100, d)); return PM[d] || (PM[d] = sessionMinutes(buildSession(d))); }
+
+/* ---------- activity log: own workouts (gym, treadmill, stepper, outdoor walk...) next to the app's program ---------- */
+// day.workout - тренировка из программы приложения (как раньше); day.acts - всё остальное, списком.
+// Движение дня = минуты из обоих источников. Шаги ничего не обязывают: это просто один из видов активности.
+const AICON = {
+  gym:'<path d="M6.5 7v10M3.5 9.5v5M17.5 7v10M20.5 9.5v5M6.5 12h11"/>',
+  treadmill:'<circle cx="10" cy="4.5" r="1.7"/><path d="M10 7.5v4.5l2.5 2.5V17M10 12l-2.5 2.5V17M10 9l2.5 1.5"/><path d="M3 19.5h13.5l3-3.5V6h2"/>',
+  stepper:'<path d="M3 20h5v-4.5h4.5V11H17V6.5h4"/>',
+  ellipse:'<ellipse cx="12" cy="14.5" rx="8.5" ry="4.5"/><path d="M12 10V4M9 4h6"/>',
+  bike:'<circle cx="6" cy="16.5" r="3.5"/><circle cx="18" cy="16.5" r="3.5"/><path d="M6 16.5 9.5 9h5.5l3 7.5M9.5 9l3 7.5H6M13.5 5.5h3"/>',
+  walk_out:'<path d="M8 3c1.7 0 2.6 2 2.6 4.3S9.5 12 8 12s-2.6-2.4-2.6-4.7S6.3 3 8 3zM5.9 14.3h4.2v1.6a2.1 2.1 0 0 1-4.2 0z"/><path d="M16 7c1.7 0 2.6 2 2.6 4.3S17.5 16 16 16s-2.6-2.4-2.6-4.7S14.3 7 16 7zM13.9 18.3h4.2v1.1a2.1 2.1 0 0 1-4.2 0z"/>',
+  home:'<rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M10.2 8.2v4.6l4-2.3zM8 20h8"/>',
+  yoga:'<circle cx="12" cy="4.8" r="2"/><path d="M12 8v6M5 11.5l7 2.5 7-2.5M4 19.5c3-1.4 5.3-2 8-2s5 .6 8 2"/>',
+  dance:'<path d="M9 17.5V5l11-2v12.5"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/>',
+  pool:'<path d="M2 17c2 0 2-1.4 4-1.4s2 1.4 4 1.4 2-1.4 4-1.4 2 1.4 4 1.4 2-1.4 4-1.4M2 21c2 0 2-1.4 4-1.4s2 1.4 4 1.4 2-1.4 4-1.4 2 1.4 4 1.4 2-1.4 4-1.4"/><path d="M8.5 14V5.5a2 2 0 0 1 3.5-1.3M14.5 14V5.5a2 2 0 0 1 3.5-1.3M8.5 8.5h6M8.5 11.5h6"/>',
+  run:'<circle cx="15" cy="4.5" r="1.8"/><path d="M7.5 21l3.5-5.5 3 2.5v3.5M11 15.5l1.8-6.5-3.8 1.5-2 3M12.8 9l2.7 3H19"/>',
+  other:'<path d="M12 5v14M5 12h14"/>',
+  app:'<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6 4.8-5.2"/>'
+};
+const ACTS = [
+  {id:'gym', n:'Тренажёрный зал', f:['min','kcal','hr','note']},
+  {id:'treadmill', n:'Беговая дорожка', s:'ходьба', f:['min','kcal','km','incline','hr']},
+  {id:'stepper', n:'Степпер', f:['min','kcal','steps','hr']},
+  {id:'ellipse', n:'Эллипс', f:['min','kcal','km','hr']},
+  {id:'bike', n:'Велотренажёр', f:['min','kcal','km','hr']},
+  {id:'walk_out', n:'Ходьба по улице', f:['steps','min','km','kcal']},
+  {id:'home', n:'Дома по видео', f:['min','kcal','hr','note']},
+  {id:'yoga', n:'Йога, пилатес', f:['min','kcal','hr','note']},
+  {id:'dance', n:'Танцы', f:['min','kcal','hr','note']},
+  {id:'pool', n:'Бассейн', f:['min','kcal','hr']},
+  {id:'run', n:'Бег', f:['min','kcal','km','hr']},
+  {id:'other', n:'Другое', f:['name','min','kcal','hr','note']},
+  {id:'app', n:'Тренировка из приложения', hidden:true, f:['min','kcal','hr']}
+];
+const AF = {
+  min:{l:'Время, минут', im:'numeric', max:600},
+  kcal:{l:'Калории с часов', im:'numeric', max:5000, ph:'необязательно'},
+  hr:{l:'Средний пульс', im:'numeric', max:230, ph:'необязательно'},
+  km:{l:'Расстояние, км', im:'decimal', max:200, ph:'необязательно'},
+  incline:{l:'Наклон, %', im:'decimal', max:40, ph:'необязательно'},
+  steps:{l:'Шаги', im:'numeric', max:100000, ph:'необязательно'},
+  note:{l:'Заметка', text:true, ph:'например, ноги и спина, 3 подхода'},
+  name:{l:'Что это было', text:true, ph:'например, бадминтон'}
+};
+const actType = id => ACTS.find(a => a.id === id) || ACTS.find(a => a.id === 'other');
+const aIcon = id => `<svg viewBox="0 0 24 24" class="ico" aria-hidden="true">${AICON[id] || AICON.other}</svg>`;
+// Шаги без времени: около 100 шагов в минуту быстрой ходьбы.
+function actMin(a){ return a.min > 0 ? a.min : a.steps > 0 ? Math.round(a.steps / 100) : 0; }
+function dayActs(day){
+  const list = (day && day.acts || []).slice();
+  if (day && day.steps > 0) list.push({id:'legacy-steps', type:'walk_out', steps:day.steps, legacy:true}); // шаги из старого чек-листа
+  return list;
+}
+const WK_TITLE = {strength:'Силовая', walk:'Кардио', light:'Лёгкий день', recovery:'Восстановление', test:'Контрольный день', morning:'Утренний старт'};
+const wkTitle = w => w.title || WK_TITLE[w.kind] || 'Тренировка';
+function wkMin(day, d){ const w = day && day.workout; if (!w) return 0; if (w.min > 0) return w.min; return w.level === 'min' ? 5 : planMinutes(d); }
+function moveMin(day, d){ return wkMin(day, d) + dayActs(day).reduce((s, a) => s + actMin(a), 0); }
+function dayBurn(day){ return Math.round((day && day.workout && day.workout.kcal || 0) + dayActs(day).reduce((s, a) => s + (a.kcal || 0), 0)); }
+// Тренировка дня засчитана: программа приложения целиком или любая своя активность от 15 минут. Меньше - как минимум дня.
+const FULL_MIN = 15;
+function workoutLevel(day){
+  if (!day) return null;
+  const own = dayActs(day).reduce((s, a) => s + actMin(a), 0);
+  if ((day.workout && day.workout.level === 'full') || own >= FULL_MIN) return 'full';
+  return day.workout || own > 0 ? 'min' : null;
+}
+function actDetails(a){
+  const o = [];
+  if (a.steps > 0) o.push(Math.round(a.steps).toLocaleString('ru-RU') + ' ' + plural(a.steps, 'шаг', 'шага', 'шагов'));
+  if (a.km > 0) o.push(fmt1(a.km) + ' км');
+  if (a.incline > 0) o.push('наклон ' + fmt1(a.incline) + '%');
+  if (a.hr > 0) o.push('пульс ' + Math.round(a.hr));
+  if (a.kcal > 0) o.push(Math.round(a.kcal) + ' ккал');
+  return o.map(x => x.replace(/ /g, '\u00a0')).join(' · ');
+}
+function actRows(date){
+  const day = DATA.days[date], d = cday(date), rows = [];
+  if (day && day.workout){ const w = day.workout; rows.push(`<button class="al" data-act="actEditWk" data-date="${date}"><span class="ai">${aIcon('app')}</span><span><span class="an">${esc(wkTitle(w))}</span><span class="am">${w.level === 'min' ? 'минимум дня' : 'из приложения'}${w.min > 0 ? '' : ' · без таймера'}${w.kcal > 0 ? ' · ' + Math.round(w.kcal) + ' ккал' : ''}${w.hr > 0 ? ' · пульс ' + Math.round(w.hr) : ''}</span></span><span class="av">${wkMin(day, d)} мин</span></button>`); }
+  dayActs(day).forEach(a => { const t = actType(a.type); rows.push(`<button class="al" data-act="actEdit" data-date="${date}" data-id="${esc(a.id)}"><span class="ai">${aIcon(a.type)}</span><span><span class="an">${esc(a.type === 'other' || a.type === 'app' ? (a.name || t.n) : t.n)}</span><span class="am">${esc([actDetails(a), a.note].filter(Boolean).join(' · '))}</span></span><span class="av">${a.min > 0 ? '' : '≈'}${actMin(a)} мин</span></button>`); });
+  return rows.join('');
 }
 
 /* ---------- state + storage: local first, synced to Supabase when configured ---------- */
@@ -815,7 +934,7 @@ function dayKcal(d){ return d && d.entries ? d.entries.reduce((a, e) => a + e.k 
 function dayMacros(d){ const o = {k:0, p:0, f:0, c:0}; (d && d.entries || []).forEach(e => { const m = e.g / 100; o.k += e.k * m; o.p += e.p * m; o.f += e.f * m; o.c += e.c * m; }); return o; }
 const cday = date => diffDays(S.profile.start, date) + 1;
 function foodLogged(d){ return dayKcal(d) >= 0.5 * S.T.kcal; }
-function dayStatus(date){ const d = DATA.days[date]; if (!d) return 'miss'; const w = !!d.workout, f = foodLogged(d); return w && f ? 'done' : (w || f) ? 'half' : 'miss'; }
+function dayStatus(date){ const d = DATA.days[date]; if (!d) return 'miss'; const w = !!workoutLevel(d), f = foodLogged(d); return w && f ? 'done' : (w || f) ? 'half' : 'miss'; }
 function streak(){
   let n = 0, date = todayIso();
   if (dayStatus(date) === 'miss') date = addDays(date, -1);
@@ -938,8 +1057,15 @@ function kcalCard(date){
     <div class="kline">Съедено <b>${fmtK(m.k)}</b> из ${t.kcal} ккал</div>`;
 }
 function workoutBadge(day){
-  if (!day || !day.workout) return '';
-  return day.workout.level === 'full' ? '<span class="badge ok">Сделано</span>' : '<span class="badge half">Минимум сделан</span>';
+  const l = workoutLevel(day);
+  if (!l) return '';
+  return l === 'full' ? '<span class="badge ok">Сделано</span>' : '<span class="badge half">Минимум сделан</span>';
+}
+// Кнопки тренировки дня: в дни кардио главное - записать свою ходьбу (дорожка, степпер), таймер вторым.
+function planButtons(p, day){
+  const l = workoutLevel(day), full = l === 'full';
+  if (p.kind === 'walk') return `<div class="btns"><button class="btn" data-act="actAdd">Записать кардио</button><button class="btn ghost" data-act="startWorkout">Таймер</button></div>`;
+  return `<div class="btns"><button class="btn" data-act="startWorkout">${full && day.workout && day.workout.level === 'full' ? 'Повторить' : 'Начать'}</button>${full ? '' : '<button class="btn ghost" data-act="startMorning">Минимум: 5 минут</button>'}</div>${l ? '' : '<button class="link" data-act="markDone" style="align-self:flex-start">Сделано без таймера</button>'}`;
 }
 function nextWeighDate(d){
   const nd = TEST_DAYS.find(x => x >= Math.max(1, d));
@@ -961,14 +1087,13 @@ function viewToday(){
   let wcard = '';
   if (d >= 1 && d <= 100){
     const p = dayPlan(d), sess = buildSession(d);
-    const done = day && day.workout;
     wcard = `<section class="card wk"><div class="row"><h3 style="margin:0">Тренировка дня</h3>${workoutBadge(day)}</div>
       <div><div class="wk-title">${esc(p.title)}</div><div class="muted">${esc(p.sub)} · около ${sessionMinutes(sess)} мин</div></div>
-      <div class="btns"><button class="btn" data-act="startWorkout">${done && done.level === 'full' ? 'Повторить' : 'Начать'}</button>${done && done.level === 'full' ? '' : '<button class="btn ghost" data-act="startMorning">Минимум: 5 минут</button>'}</div>
-      ${done ? '' : '<button class="link" data-act="markDone" style="align-self:flex-start">Сделано без таймера</button>'}</section>`;
+      ${planButtons(p, day)}
+      <button class="link" data-act="actAdd" style="align-self:flex-start">Своя тренировка: зал, дорожка, степпер</button></section>`;
   }
   const meals = MEALS.map(([k, n]) => { const kc = (day && day.entries || []).filter(e => e.meal === k).reduce((a, e) => a + e.k * e.g / 100, 0); return `<div class="mrow"><button style="text-align:left;flex:1" data-act="openMeal" data-meal="${k}"><div class="nm">${n}</div><div class="kk">${kc ? fmtK(kc) + ' ккал' : 'пусто'}</div></button><button class="plus" data-act="add" data-meal="${k}" aria-label="Добавить в «${n}»">+</button></div>`; }).join('');
-  const steps = day && day.steps, water = day && day.water || 0, ph = phaseOf(Math.max(1, Math.min(100, d)));
+  const water = day && day.water || 0, mv = moveMin(day, d), pm = planMinutes(d);
   return `<section class="hero">${hero}${grid100(false)}</section>
   <div class="stack">
     <section class="card">${kcalCard(today)}</section>
@@ -976,7 +1101,7 @@ function viewToday(){
     <section class="card"><h3>Еда</h3>${meals}</section>
     <section class="card"><h3>Чек-лист дня</h3>
       ${weighRow(d, day)}
-      <div class="ck"><div><div class="lbl">Шаги</div><div class="sub">цель этапа ${ph.steps.toLocaleString('ru-RU')}</div></div><div class="unit-in"><input id="ck-steps" inputmode="numeric" placeholder="0" value="${steps || ''}" data-chg="steps" aria-label="Шаги за день"></div></div>
+      <div class="ck"><div><div class="lbl">Движение</div><div class="sub">план дня ${pm} мин, считается любая активность</div></div><div class="stepper"><b>${mv} мин</b><button data-act="actAdd" aria-label="Записать активность">+</button></div></div>
       <div class="ck"><div><div class="lbl">Вода</div><div class="sub">стаканы по 250 мл</div></div><div class="stepper"><button data-act="water" data-d="-1" aria-label="Минус стакан">−</button><b>${water} / ${S.T.water}</b><button data-act="water" data-d="1" aria-label="Плюс стакан">+</button></div></div>
     </section>
   </div>`;
@@ -1268,7 +1393,7 @@ async function decodeBarcode(file){
 
 /* ---------- sheet: add food ---------- */
 function openSheet(html){ $('#sheet-root').innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" id="sheet">${html}</div></div>`; document.body.style.overflow = 'hidden'; }
-function closeSheet(){ $('#sheet-root').innerHTML = ''; document.body.style.overflow = ''; S.add = null; S.edit = null; render(); }
+function closeSheet(){ $('#sheet-root').innerHTML = ''; document.body.style.overflow = ''; S.add = null; S.edit = null; S.act = null; render(); }
 function setSheet(html){ const s = $('#sheet'); if (s){ s.innerHTML = html; s.scrollTop = 0; } else openSheet(html); }
 function defaultMeal(){ const h = new Date().getHours(); return h < 11 ? 'b' : h < 16 ? 'l' : h < 18 ? 's' : h < 22 ? 'd' : 's'; }
 function mealChips(cur){ return `<div class="chips" role="group" aria-label="Приём пищи">${MEALS.map(([k, n]) => `<button class="chip" data-act="setMeal" data-meal="${k}" aria-pressed="${k === cur}">${n}</button>`).join('')}</div>`; }
@@ -1478,11 +1603,11 @@ function renderPlayer(){
     big = `<div class="pl-big" id="pl-timer">${mmss(P.remain)}<small>${P.running ? 'держи' : 'секундомер'}</small></div>`;
     ctl = P.running ? `<button class="btn" data-act="plWatchStop">Стоп</button>` : `<button class="btn" data-act="plStart">Старт</button>`;
   } else {
-    big = `<div class="pl-big" id="pl-timer">${mmss(P.remain)}<small>${s.kind === 'rest' ? 'отдых' : s.side ? s.side : s.kind === 'walk' ? 'прогулка' : 'работа'}</small></div>`;
+    big = `<div class="pl-big" id="pl-timer">${mmss(P.remain)}<small>${s.kind === 'rest' ? 'отдых' : s.side ? s.side : s.kind === 'walk' ? 'ходьба' : 'работа'}</small></div>`;
     ctl = s.kind === 'rest' ? `<button class="btn ghost" data-act="plNext">Пропустить</button>` : P.running ? `<button class="btn ghost" data-act="plPause">Пауза</button>` : `<button class="btn" data-act="plStart">${P.remain < s.sec * 1000 ? 'Продолжить' : 'Старт'}</button>`;
   }
   const ex = s.ex ? EX[s.ex] : null;
-  const how = s.kind === 'walk' ? `<p class="pl-how">Темп такой, чтобы можно было говорить, но петь уже трудно. Можно закрыть экран, таймер считает по часам.${s.intervals ? ' Внутри прогулки: 5 раз по 1 минуте очень бодро, между ними 2-3 минуты обычным шагом.' : ''}</p>` : s.kind === 'rest' ? `<p class="pl-how">Подыши. ${nxt ? 'Дальше: <b>' + esc(stepTitle(nxt)) + '</b>.' : ''}</p>${nxt && nxt.ex ? `<p class="pl-easy">${esc(EX[nxt.ex].how)}</p>` : ''}` : `<p class="pl-how">${esc(ex.how)}</p>${ex.easy ? `<p class="pl-easy">Если тяжело: ${esc(ex.easy)}</p>` : ''}`;
+  const how = s.kind === 'walk' ? `<p class="pl-how">Подойдёт любая ходьба: беговая дорожка, степпер, эллипс, ходьба на месте дома или улица. Темп такой, чтобы можно было говорить, но петь уже трудно. Можно закрыть экран, таймер считает по часам.${s.intervals ? ' Внутри: 5 раз по 1 минуте очень бодро, между ними 2-3 минуты обычным шагом.' : ''}</p>` : s.kind === 'rest' ? `<p class="pl-how">Подыши. ${nxt ? 'Дальше: <b>' + esc(stepTitle(nxt)) + '</b>.' : ''}</p>${nxt && nxt.ex ? `<p class="pl-easy">${esc(EX[nxt.ex].how)}</p>` : ''}` : `<p class="pl-how">${esc(ex.how)}</p>${ex.easy ? `<p class="pl-easy">Если тяжело: ${esc(ex.easy)}</p>` : ''}`;
   const ask = P.ask ? `<div class="pl-ask"><b>Выйти из тренировки?</b>${P.i >= steps.length / 2 ? '<p class="small muted">Пройдено больше половины, можно засчитать.</p>' : ''}<div class="btns"><button class="btn ghost" data-act="plResume">Продолжить</button>${P.i >= steps.length / 2 ? '<button class="btn" data-act="plFinishEarly">Засчитать</button>' : ''}<button class="btn danger" data-act="plExit">Выйти</button></div></div>` : '';
   $('#player-root').innerHTML = `<div class="player${s.kind === 'rest' ? ' rest' : ''}" role="dialog" aria-modal="true" aria-label="${esc(P.sess.title)}"><div class="pl-in">
     <div class="pl-top"><button class="x" data-act="plAsk" aria-label="Выйти">×</button><span class="t">${esc(P.sess.title)} · ${P.i + 1} из ${steps.length}</span></div>
@@ -1512,37 +1637,98 @@ function renderFinish(){
       <div><label class="f" for="ts-w">Вес, кг</label><input id="ts-w" inputmode="decimal" value="${DATA.days[P.date] && DATA.days[P.date].weight ? fmt1(DATA.days[P.date].weight) : ''}"></div>
       <div><label class="f" for="ts-waist">Талия, см</label><input id="ts-waist" inputmode="decimal"></div>
       <div><label class="f" for="ts-hips">Бёдра, см</label><input id="ts-hips" inputmode="decimal"></div>
-    </div><p class="small muted">Талия - на уровне пупка, на выдохе, лента без натяжения. Бёдра - по самой широкой части.</p>` : '<p class="pl-how">Отмечено в сетке 100 дней. Записать еду - и день засчитан целиком.</p>'}
+    </div><p class="small muted">Талия - на уровне пупка, на выдохе, лента без натяжения. Бёдра - по самой широкой части.</p>` : `<p class="pl-how">Отмечено в сетке 100 дней. Записать еду - и день засчитан целиком.</p>
+    <div class="fgrid"><div><label class="f" for="fin-kcal">Калории с часов</label><input id="fin-kcal" inputmode="numeric" placeholder="если есть"></div><div><label class="f" for="fin-hr">Средний пульс</label><input id="fin-hr" inputmode="numeric" placeholder="если есть"></div></div>`}
     <div class="pl-ctl" style="grid-template-columns:1fr"><button class="btn" data-act="plSave">${test ? 'Сохранить результаты' : 'Готово'}</button></div>
   </div></div>`;
 }
-function saveWorkout(date, level, kind, min){
-  const day = getDay(date);
-  if (day.workout && day.workout.level === 'full' && level === 'min') return;
-  day.workout = {level, kind, min:min || 0, at:Date.now()};
+// Первая тренировка приложения за день - в day.workout, следующие (или минимум после полной) - строкой в day.acts.
+function saveWorkout(date, level, kind, min, extra){
+  const day = getDay(date), w = day.workout;
+  const rec = Object.assign({level, kind, min:min || 0, at:Date.now()}, extra || {});
+  if (!w) day.workout = rec;
+  else if (w.level === 'min' && level === 'full'){ day.acts = day.acts || []; day.acts.push({id:uid(), type:'app', name:wkTitle(w), min:w.min || 5, kcal:w.kcal || 0, hr:w.hr || 0, at:w.at || Date.now()}); day.workout = rec; }
+  else { day.acts = day.acts || []; day.acts.push({id:uid(), type:'app', name:wkTitle(rec), min:rec.min || 5, kcal:rec.kcal || 0, hr:rec.hr || 0, at:Date.now()}); }
   putDay(date, day);
 }
 function closePlayer(){ clearInterval(ptick); wake(false); P = null; $('#player-root').innerHTML = ''; document.body.style.overflow = ''; render(); }
 
 /* ---------- sport ---------- */
 function viewSport(){
-  const today = todayIso(), d = cday(today), day = DATA.days[today];
+  const today = todayIso(), d = cday(today), day = DATA.days[today], inCh = d >= 1 && d <= 100;
   const dd = Math.max(1, Math.min(100, d)), p = dayPlan(dd), sess = buildSession(dd), ph = phaseOf(dd);
   let week = '';
-  for (let k = 0; k < 7; k++){ const dn = dd + k; if (dn > 100) break; const pl = dayPlan(dn), date = addDays(S.profile.start, dn - 1); week += `<div class="wd${dn === d ? ' now' : ''}"><b>${WD[parseIso(date).getDay()]}</b>${parseIso(date).getDate()}<div class="wt">${esc(pl.kind === 'strength' ? pl.title : pl.kind === 'walk' ? (pl.long ? 'Ходьба+' : 'Ходьба') : pl.kind === 'light' ? 'Лёгкий' : pl.kind === 'test' ? 'Тесты' : 'Отдых')}</div></div>`; }
+  for (let k = 0; k < 7; k++){ const dn = dd + k; if (dn > 100) break; const pl = dayPlan(dn), date = addDays(S.profile.start, dn - 1); week += `<div class="wd${dn === d ? ' now' : ''}"><b>${WD[parseIso(date).getDay()]}</b>${parseIso(date).getDate()}<div class="wt">${esc(pl.kind === 'strength' ? pl.title : pl.kind === 'walk' ? (pl.long ? 'Кардио+' : 'Кардио') : pl.kind === 'light' ? 'Лёгкий' : pl.kind === 'test' ? 'Тесты' : 'Отдых')}</div></div>`; }
   const exList = Object.keys(EX).filter(k => !/^(test_|water)/.test(k));
   const items = sess.steps.filter(s => s.kind !== 'rest' && (s.section || '').indexOf('Круг 1') === 0 || (sess.kind !== 'strength' && s.kind !== 'rest'));
   const uniq = []; items.forEach(s => { const t = s.kind === 'walk' ? s.title + ', ' + Math.round(s.sec / 60) + ' мин' : s.kind === 'watch' ? EX[s.ex].n : EX[s.ex].n + (s.kind === 'reps' ? (s.reps ? ', ' + s.reps + (s.perSide ? ' на сторону' : '') : '') : ', ' + s.sec + ' с' + (s.side ? ' на сторону' : '')); if (!uniq.includes(t)) uniq.push(t); });
+  const mv = moveMin(day, dd), pm = planMinutes(dd), kc = dayBurn(day), rows = actRows(today);
+  // последние 7 дней: итоги и записи, чтобы можно было поправить вчерашнее
+  let hist = '', wMin = mv, wKc = kc, wDays = workoutLevel(day) ? 1 : 0;
+  for (let k = 1; k <= 6; k++){
+    const date = addDays(today, -k), dy = DATA.days[date]; if (!dy) continue;
+    const m = moveMin(dy, cday(date)); wMin += m; wKc += dayBurn(dy); if (workoutLevel(dy)) wDays++;
+    const r = actRows(date); if (r) hist += `<div class="hday"><div class="row small"><b>${esc(dateLabel(date))}</b><span class="muted">${m} мин</span></div><div class="alist">${r}</div></div>`;
+  }
+  const picks = PICKS.map(x => `<button class="al" data-act="startPick" data-k="${x.k}"><span class="ai">${aIcon(x.k === 'A' || x.k === 'B' ? 'gym' : x.k === 'walk' ? 'treadmill' : x.k === 'morning' ? 'app' : 'yoga')}</span><span><span class="an">${esc(x.title)}</span><span class="am">${esc(x.sub)}</span></span><span class="av">${x.k === 'morning' ? 5 : sessionMinutes(buildSession(dd, x.k))} мин</span></button>`).join('');
   return `<div class="stack">
-  <section class="card wk"><div class="row"><h3 style="margin:0">${d >= 1 && d <= 100 ? 'День ' + d : 'Первая тренировка'}</h3>${d >= 1 && d <= 100 ? workoutBadge(day) : ''}</div>
-    <div><div class="wk-title">${esc(p.title)}</div><div class="muted">${esc(p.sub)} · около ${sessionMinutes(sess)} мин${p.kind === 'strength' ? ' · ' + STR[ph.n].rounds + ' ' + plural(STR[ph.n].rounds, 'круг', 'круга', 'кругов') : ''}</div></div>
-    <ul style="margin:0;padding-left:20px">${uniq.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-    ${d >= 1 && d <= 100 ? `<div class="btns"><button class="btn" data-act="startWorkout">${day && day.workout && day.workout.level === 'full' ? 'Повторить' : 'Начать'}</button>${day && day.workout && day.workout.level === 'full' ? '' : '<button class="btn ghost" data-act="startMorning">Минимум: 5 минут</button>'}</div>${day && day.workout ? '' : '<button class="link" data-act="markDone" style="align-self:flex-start">Сделано без таймера</button>'}` : ''}
+  <section class="card wk"><div class="row"><h3 style="margin:0">Сегодня${inCh ? ' · день ' + d : ''}</h3>${workoutBadge(day)}</div>
+    <div><div class="mv-top">${mv ? `<span><b>${mv}</b> из ${pm} мин движения</span>` : `<span>План дня: <b>${pm}</b> мин движения</span>`}${kc ? `<span class="muted">${kc} ккал по часам</span>` : ''}</div><div class="mb-track"><i class="cp" style="width:${Math.min(100, pm ? mv / pm * 100 : 0).toFixed(1)}%"></i></div></div>
+    ${rows ? `<div class="alist">${rows}</div>` : '<p class="small muted">Пока ничего не записано. Подойдёт тренировка из приложения или своя: зал, дорожка, степпер, прогулка. Любая активность от 15 минут засчитывается как тренировка дня.</p>'}
+    <button class="btn block" data-act="actAdd">+ Записать активность</button>
   </section>
+  <section class="card wk"><div class="row"><h3 style="margin:0">${inCh ? 'По плану на сегодня' : 'Первая тренировка'}</h3></div>
+    <div><div class="wk-title">${esc(p.title)}</div><div class="muted">${esc(p.sub)} · около ${sessionMinutes(sess)} мин${p.kind === 'strength' ? ' · ' + STR[ph.n].rounds + ' ' + plural(STR[ph.n].rounds, 'круг', 'круга', 'кругов') : ''}</div></div>
+    ${p.kind === 'walk' ? '' : `<ul style="margin:0;padding-left:20px">${uniq.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`}
+    ${inCh ? planButtons(p, day) : ''}
+  </section>
+  <section class="card"><h3>Другие тренировки приложения</h3><p class="small muted">Любую можно сделать вместо плана дня, она тоже засчитается. Нагрузка - по твоему этапу.</p><div class="alist">${picks}</div></section>
   <section><h3 class="eyebrow" style="margin:4px 0 8px">Ближайшие 7 дней</h3><div class="week">${week}</div></section>
-  <section class="card"><h3>Этапы</h3>${PHASES.map(x => `<div class="phase${x.n === ph.n ? ' cur' : ''}"><div class="pn">${x.n}</div><div><h4>${x.name} · дни ${x.from}-${x.to}</h4><div class="small muted">${fmtDate(addDays(S.profile.start, x.from - 1))} - ${fmtDate(addDays(S.profile.start, x.to - 1))}. Силовые ${STR[x.n].rounds} ${plural(STR[x.n].rounds, 'круг', 'круга', 'кругов')}, прогулки ${x.walk}-${x.long} мин, шаги ${x.steps.toLocaleString('ru-RU')}.</div></div></div>`).join('')}</section>
+  <section class="card"><h3>Последние 7 дней</h3><div class="totals"><span>Движение <b>${wMin} мин</b></span><span>Дней с тренировкой <b>${wDays} из 7</b></span>${wKc ? `<span>По часам <b>${wKc} ккал</b></span>` : ''}</div>${hist ? `<div class="stack" style="gap:12px;margin-top:12px">${hist}</div>` : ''}</section>
+  <section class="card"><h3>Этапы</h3>${PHASES.map(x => `<div class="phase${x.n === ph.n ? ' cur' : ''}"><div class="pn">${x.n}</div><div><h4>${x.name} · дни ${x.from}-${x.to}</h4><div class="small muted">${fmtDate(addDays(S.profile.start, x.from - 1))} - ${fmtDate(addDays(S.profile.start, x.to - 1))}. Силовые ${STR[x.n].rounds} ${plural(STR[x.n].rounds, 'круг', 'круга', 'кругов')}, кардио ${x.walk}-${x.long} мин.</div></div></div>`).join('')}</section>
   <section class="card"><h3>Упражнения</h3>${exList.map(k => `<details class="ex"><summary>${esc(EX[k].n)}</summary><p>${esc(EX[k].how)}</p>${EX[k].easy ? `<p class="e">Если тяжело: ${esc(EX[k].easy)}</p>` : ''}</details>`).join('')}</section>
   </div>`;
+}
+
+/* ---------- sheet: record an activity ---------- */
+function openActivity(date, type){ S.act = {view:type ? 'form' : 'pick', date:date || todayIso(), type:type || null, id:null, vals:{}}; openSheet(''); renderAct(); }
+// последние разные виды своей активности со значениями - повторить в одно касание
+function recentActs(){
+  const out = [], seen = new Set();
+  Object.keys(DATA.days).sort().reverse().slice(0, 60).forEach(k => { (DATA.days[k] && DATA.days[k].acts || []).slice().reverse().forEach(a => { if (a.type === 'app' || out.length >= 4) return; const key = a.type + '|' + (a.name || ''); if (seen.has(key)) return; seen.add(key); out.push(a); }); });
+  return out;
+}
+function renderAct(){
+  const A = S.act; if (!A) return;
+  if (A.view === 'pick'){
+    A.rec = recentActs();
+    setSheet(`<div class="sh-head"><h2>Записать активность</h2><button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div>
+    ${A.rec.length ? `<div><div class="res-h" style="margin-top:0">Как в прошлый раз</div><div class="chips" style="margin-top:6px">${A.rec.map((a, i) => `<button class="chip" data-act="actRepeat" data-i="${i}">${esc((a.type === 'other' && a.name) || actType(a.type).n)}, ${actMin(a)} мин</button>`).join('')}</div></div>` : ''}
+    <div class="qgrid">${ACTS.filter(a => !a.hidden).map(a => `<button class="qbtn" data-act="actPick" data-type="${a.id}">${aIcon(a.id)}<span>${esc(a.n)}${a.s ? '<small>' + esc(a.s) + '</small>' : ''}</span></button>`).join('')}</div>
+    <p class="small muted">Тренировки приложения с таймером запускаются во вкладке «Спорт» и отмечаются сами.</p>`);
+    return;
+  }
+  const t = actType(A.type), v = A.vals || {}, edit = !!(A.id || A.wk);
+  const title = A.wk ? A.title : (A.type === 'app' && v.name) ? v.name : t.n;
+  const fields = t.f.map(k => {
+    const f = AF[k], has = v[k] != null && v[k] !== '' && v[k] !== 0;
+    const val = has ? (f.text ? String(v[k]) : String(v[k]).replace('.', ',')) : '';
+    const walk = A.type === 'walk_out';
+    const lbl = walk && k === 'steps' ? 'Шаги за прогулку' : walk && k === 'min' ? 'Время, минут' : f.l;
+    const ph = walk && k === 'steps' ? 'например, 6000' : walk && k === 'min' ? 'необязательно' : k === 'min' && A.wk ? 'по плану ' + planMinutes(cday(A.date)) : f.ph || '';
+    return `<div${f.text ? ' class="full"' : ''}><label class="f" for="af-${k}">${lbl}</label><input id="af-${k}" ${f.text ? 'maxlength="80"' : 'inputmode="' + f.im + '"'} value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="off"></div>`;
+  }).join('');
+  const hint = A.type === 'walk_out'
+    ? 'Шаги - с телефона или часов. Если время не знаешь, приложение посчитает примерно: 1000 шагов - около 10 минут. Прогулка - по желанию, без неё челлендж засчитывается так же.'
+    : 'Калории с часов видны во вкладке «Спорт», но к норме еды не прибавляются: норма уже рассчитана с ежедневной тренировкой. Любая активность от 15 минут засчитывается как тренировка дня.';
+  setSheet(`<div class="sh-head">${edit ? `<h2>${esc(title)}</h2>` : '<button class="back" data-act="actBack">‹ Все виды</button>'}<button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div>
+  ${edit ? '' : `<div class="act-h"><span class="ai">${aIcon(A.type)}</span><h2>${esc(t.n)}${t.s ? ' <span class="muted">· ' + esc(t.s) + '</span>' : ''}</h2></div>`}
+  ${A.wk ? `<p class="small muted">${fmtDate(A.date, true)} · тренировка из приложения</p>` : `<div><label class="f" for="af-date">День</label><input id="af-date" type="date" value="${A.date}" max="${todayIso()}"></div>`}
+  <div class="fgrid">${fields}</div>
+  <div id="af-err"></div>
+  <p class="small muted">${hint}</p>
+  <button class="btn block" data-act="actSave">Сохранить</button>
+  ${edit ? `<button class="btn danger block" data-act="actDel">${A.wk ? 'Убрать отметку о тренировке' : 'Удалить запись'}</button>` : ''}`);
 }
 
 /* ---------- progress ---------- */
@@ -1629,10 +1815,13 @@ function viewPlan(){
   return `<article class="card prose">
   <h2>Как устроены 100 дней</h2>
   <p>Старт ${fmtDate(start)}, финиш ${fmtDate(end)}. Каждый день две задачи: записать всё, что съедено, и сделать тренировку дня. Нагрузка растёт постепенно, по четырём этапам.</p>
-  <ul>${PHASES.map(x => `<li><b>Этап ${x.n}. ${x.name}</b>, дни ${x.from}-${x.to} (${fmtDate(addDays(start, x.from - 1))} - ${fmtDate(addDays(start, x.to - 1))}). Силовые ${STR[x.n].rounds} ${plural(STR[x.n].rounds, 'круг', 'круга', 'кругов')}, прогулки ${x.walk}-${x.long} минут, шаги ${x.steps.toLocaleString('ru-RU')}. Привычка этапа: ${x.habit.charAt(0).toLowerCase() + x.habit.slice(1)}</li>`).join('')}</ul>
+  <ul>${PHASES.map(x => `<li><b>Этап ${x.n}. ${x.name}</b>, дни ${x.from}-${x.to} (${fmtDate(addDays(start, x.from - 1))} - ${fmtDate(addDays(start, x.to - 1))}). Силовые ${STR[x.n].rounds} ${plural(STR[x.n].rounds, 'круг', 'круга', 'кругов')}, кардио ${x.walk}-${x.long} минут. Привычка этапа: ${x.habit.charAt(0).toLowerCase() + x.habit.slice(1)}</li>`).join('')}</ul>
   <h2>Неделя</h2>
-  <p>В неделе три силовые (А и Б по очереди), обычная и длинная прогулки, лёгкий день и день восстановления. Тренировка есть каждый день, но нагрузка разная, чтобы тело успевало восстанавливаться. Контрольные дни - раз в две недели (дни ${TEST_DAYS.join(', ')}): три коротких теста и замеры, по ним видно, как растёт сила.</p>
+  <p>В неделе три силовые (А и Б по очереди), обычное и длинное кардио, лёгкий день и день восстановления. Кардио - это ходьба в любом виде: беговая дорожка, степпер, эллипс, велотренажёр, ходьба на месте дома или улица. Тренировка есть каждый день, но нагрузка разная, чтобы тело успевало восстанавливаться. Контрольные дни - раз в две недели (дни ${TEST_DAYS.join(', ')}): три коротких теста и замеры, по ним видно, как растёт сила.</p>
   <p>Лучшее время - утро, сразу после подъёма: тренировка будит тело и даёт энергию на день.</p>
+  <h2>Своя тренировка вместо плана</h2>
+  <p>План дня - подсказка, а не обязаловка. Вместо него можно выбрать другую тренировку приложения или записать свою во вкладке «Спорт»: зал, дорожку, степпер, бассейн, йогу. Любая активность от 15 минут засчитывается как тренировка дня. Время и калории можно переписать с часов. Калории с часов к норме еды не прибавляются: норма уже рассчитана с ежедневной тренировкой.</p>
+  <p>Шаги не обязательны. Кто гуляет, записывает прогулку как «Ходьба по улице», кто не гуляет - ничего не теряет: в соревновании считаются минуты любого движения.</p>
   <h2>Правило минимума</h2>
   <p>Бывают дни, когда сил нет. Тогда минимум - 5 минут утреннего старта и записанная еда. Такой день засчитывается. Главное правило челленджа: <b>не пропускать два дня подряд</b>.</p>
   <h2>Питание</h2>
@@ -1643,7 +1832,7 @@ function viewPlan(){
     <li>Ничего не запрещено: сладкое, хлеб и вино можно, если они вписываются в норму.</li>
     <li>Записывать сразу, лучше до еды. Первые две недели взвешивать еду на кухонных весах, потом глаз привыкнет.</li>
     <li>Вода: ${t.water} стаканов в день.</li>
-    <li>Праздники и гости: цель такого дня - не набрать. Можно до ${Math.round(t.kcal * 1.15 / 10) * 10} ккал, всё записать, вместо силовой - прогулка.</li>
+    <li>Праздники и гости: цель такого дня - не набрать. Можно до ${Math.round(t.kcal * 1.15 / 10) * 10} ккал, всё записать, вместо силовой - спокойная ходьба.</li>
   </ul>
   <h2>Вес</h2>
   <p>Взвешиваемся раз в две недели, в контрольные дни: утром после туалета, до еды и воды. В тот же день замеряем талию и бёдра. Между замерами вес может скакать на 0,5-1,5 кг из-за воды и соли, поэтому смотрим на то, как он меняется от замера к замеру. Если хочется взвеситься вне графика, это можно записать во вкладке «Прогресс».</p>
@@ -1753,7 +1942,7 @@ const BADGES = [
   {id:'streak21', n:'Три недели подряд', d:'21 день подряд без пропуска'},
   {id:'protein', n:'Белковая неделя', d:'7 дней с нормой белка'},
   {id:'sniper', n:'Снайпер', d:'10 дней ровно в норме калорий'},
-  {id:'steps', n:'10 000 шагов', d:'Один день с 10 000 шагов'},
+  {id:'hour', n:'Час движения', d:'Один день с 60 минутами активности'},
   {id:'water', n:'Водный баланс', d:'7 дней с нормой воды'},
   {id:'tests', n:'Контроль', d:'Три контрольных дня пройдены'},
   {id:'stronger', n:'Сильнее', d:'Тесты силы выросли на 20%'},
@@ -1777,26 +1966,27 @@ function computeStats(){
   const r = {day:dNow, index:0, discipline:0, accuracy:0, movement:0, strength:null, streak:0, best:0, week:0, badges:[], goal:null};
   if (dNow < 1) return r;
   const wd = (parseIso(today).getDay() + 6) % 7, monday = addDays(today, -wd);
-  let passed = 0, full = 0, corr = 0, steps = 0, protein = 0, water = 0, early = 0, tests = 0, anyW = false, steps10 = false, run = 0;
+  let passed = 0, full = 0, corr = 0, move = 0, protein = 0, water = 0, early = 0, tests = 0, anyW = false, hour = false, run = 0;
   for (let d = 1; d <= dNow; d++){
     const date = addDays(p.start, d - 1), day = DATA.days[date], st = dayStatus(date), ph = phaseOf(d);
     const m = dayMacros(day), inCorr = m.k >= t.kcal * 0.9 && m.k <= t.kcal * 1.1;
-    if (date >= monday){ let pts = 0; if (day && day.workout) pts += day.workout.level === 'full' ? 3 : 1; if (day && foodLogged(day)) pts += 2; if (inCorr) pts += 1; if (day && day.steps >= ph.steps) pts += 1; if (day && day.water >= t.water) pts += 1; r.week += pts; }
-    if (day && day.workout){ anyW = true; if (day.workout.at && new Date(day.workout.at).getHours() < 9) early++; }
+    const lvl = workoutLevel(day), mv = moveMin(day, d), pm = planMinutes(d);
+    if (date >= monday){ let pts = 0; if (lvl) pts += lvl === 'full' ? 3 : 1; if (day && foodLogged(day)) pts += 2; if (inCorr) pts += 1; if (mv >= pm) pts += 1; if (day && day.water >= t.water) pts += 1; r.week += pts; }
+    if (lvl){ anyW = true; const ats = [day.workout && day.workout.at].concat((day.acts || []).map(a => a.at)).filter(Boolean); if (ats.some(x => new Date(x).getHours() < 9)) early++; }
     if (day && day.test) tests++;
-    if (day && day.steps >= 10000) steps10 = true;
+    if (mv >= 60) hour = true;
     if (m.p >= t.prot) protein++;
     if (day && day.water >= t.water) water++;
     if (date === today && st !== 'done') continue;
     passed++;
     if (st === 'done') full++;
     if (inCorr) corr++;
-    if (day && day.steps > 0) steps += Math.min(1, day.steps / ph.steps);
+    if (mv > 0) move += Math.min(1, mv / pm);
     run = st === 'miss' ? 0 : run + 1; if (run > r.best) r.best = run;
   }
   r.discipline = passed ? Math.round(full / passed * 100) : 0;
   r.accuracy = passed ? Math.round(corr / passed * 100) : 0;
-  r.movement = passed ? Math.round(steps / passed * 100) : 0;
+  r.movement = passed ? Math.round(move / passed * 100) : 0;
   r.index = Math.round(0.4 * r.discipline + 0.3 * r.accuracy + 0.3 * r.movement);
   r.streak = streak();
   r.strength = strengthGain();
@@ -1804,7 +1994,7 @@ function computeStats(){
   if (tm && tm.showGoal && p.goal && p.weight > p.goal){ const cur = currentWeight(); r.goal = Math.max(0, Math.min(100, Math.round((p.weight - cur) / (p.weight - p.goal) * 100))); }
   const b = r.badges;
   if (anyW) b.push('start'); if (early >= 5) b.push('early'); if (r.best >= 7) b.push('streak7'); if (r.best >= 21) b.push('streak21');
-  if (protein >= 7) b.push('protein'); if (corr >= 10) b.push('sniper'); if (steps10) b.push('steps'); if (water >= 7) b.push('water');
+  if (protein >= 7) b.push('protein'); if (corr >= 10) b.push('sniper'); if (hour) b.push('hour'); if (water >= 7) b.push('water');
   if (tests >= 3) b.push('tests'); if (r.strength >= 20) b.push('stronger'); if (passed >= 50) b.push('half'); if (passed >= 100) b.push('finish');
   return r;
 }
@@ -1843,8 +2033,8 @@ function viewTeam(){
   const badges = `<section class="card"><h3>Значки · ${me.badges.length} из ${BADGES.length}</h3><div class="bgs">${BADGES.map(b => `<div class="bg${me.badges.includes(b.id) ? ' on' : ''}"><b>${b.n}</b><span>${b.d}</span></div>`).join('')}</div></section>`;
   const rules = `<section class="card prose small"><h3 style="margin-bottom:0">Как считается</h3>
     <p><b>Индекс</b> - общий балл от 0 до 100: 40% дисциплина, 30% точность, 30% движение.</p>
-    <p><b>Дисциплина</b> - доля дней, когда сделана тренировка и записана еда. <b>Точность</b> - доля дней, когда калории в пределах 10% от своей нормы. <b>Движение</b> - сколько в среднем пройдено от своей цели по шагам. Всё считается от собственных целей, поэтому соревнование честное, даже если нормы у всех разные.</p>
-    <p><b>Очки недели</b> обнуляются в понедельник: тренировка 3 (минимум дня 1), еда записана 2, калории в норме 1, шаги 1, вода 1. До 8 очков в день, так что догнать можно в любую неделю.</p>
+    <p><b>Дисциплина</b> - доля дней, когда сделана тренировка и записана еда. Тренировка - это тренировка из приложения или любая своя активность от 15 минут. <b>Точность</b> - доля дней, когда калории в пределах 10% от своей нормы. <b>Движение</b> - сколько в среднем сделано от плана дня по минутам. Считается всё: тренировка из приложения, зал, дорожка, степпер, прогулка. Шаги не обязательны. Всё считается от собственных целей, поэтому соревнование честное, даже если нормы у всех разные.</p>
+    <p><b>Очки недели</b> обнуляются в понедельник: тренировка 3 (минимум дня 1), еда записана 2, калории в норме 1, движение по плану дня 1, вода 1. До 8 очков в день, так что догнать можно в любую неделю.</p>
     <p><b>Сила</b> - на сколько выросли результаты тестов по сравнению с первым контрольным днём.</p>
     <p>Подруги видят только имя, проценты, очки и значки. Вес, еду и замеры не видит никто.</p></section>`;
   if (!SB) return `<div class="stack"><section class="card"><h3>Соревнование</h3><p>Таблица команды появится, когда приложение подключат к облаку. Пока здесь видны только твои показатели.</p></section>${mine}${badges}${rules}</div>`;
@@ -1959,7 +2149,53 @@ ACT.foodDate = el => { const nd = addDays(S.foodDate, Number(el.dataset.d)); if 
 ACT.water = el => { const date = todayIso(), day = getDay(date); day.water = Math.max(0, (day.water || 0) + Number(el.dataset.d)); putDay(date, day); };
 ACT.startWorkout = () => { const d = cday(todayIso()); startPlayer(buildSession(Math.max(1, Math.min(100, d))), todayIso()); };
 ACT.startMorning = () => startPlayer(buildSession(1, 'morning'), todayIso());
-ACT.markDone = () => { const d = cday(todayIso()); saveWorkout(todayIso(), 'full', dayPlan(Math.max(1, Math.min(100, d))).kind, 0); toast('Тренировка отмечена'); };
+ACT.markDone = () => { const d = cday(todayIso()), p = dayPlan(Math.max(1, Math.min(100, d))); saveWorkout(todayIso(), 'full', p.kind, 0, {title:p.title}); toast('Тренировка отмечена'); };
+ACT.startPick = el => { const d = Math.max(1, Math.min(100, cday(todayIso()))); startPlayer(buildSession(d, el.dataset.k), todayIso()); };
+ACT.actAdd = () => openActivity(todayIso());
+ACT.actPick = el => { const A = S.act; A.type = el.dataset.type; A.view = 'form'; A.vals = {}; renderAct(); };
+ACT.actBack = () => { S.act.view = 'pick'; renderAct(); };
+ACT.actRepeat = el => { const A = S.act, a = A.rec && A.rec[Number(el.dataset.i)]; if (!a) return; A.type = a.type; A.view = 'form'; A.vals = clone(a); delete A.vals.id; delete A.vals.at; renderAct(); };
+ACT.actEdit = el => { const date = el.dataset.date, id = el.dataset.id, a = dayActs(DATA.days[date]).find(x => x.id === id); if (!a) return; S.act = {view:'form', date, type:a.type, id, vals:clone(a), at:a.at}; openSheet(''); renderAct(); };
+ACT.actEditWk = el => { const date = el.dataset.date, w = DATA.days[date] && DATA.days[date].workout; if (!w) return; S.act = {view:'form', date, type:'app', wk:true, title:wkTitle(w), vals:{min:w.min, kcal:w.kcal, hr:w.hr}}; openSheet(''); renderAct(); };
+ACT.actSave = () => {
+  const A = S.act, t = actType(A.type), o = {}, errs = [];
+  t.f.forEach(k => {
+    const el = $('#af-' + k), f = AF[k]; if (!el) return;
+    if (f.text){ const s = el.value.trim().slice(0, 80); if (s) o[k] = s; return; }
+    if (!el.value.trim()) return;
+    const n = num(el.value);
+    if (!(n >= 0) || n > f.max){ errs.push(f.l.split(',')[0].toLowerCase() + ': число до ' + f.max.toLocaleString('ru-RU')); return; }
+    if (n > 0) o[k] = k === 'km' || k === 'incline' ? Math.round(n * 10) / 10 : Math.round(n);
+  });
+  if (o.hr && o.hr < 40) errs.push('пульс: от 40');
+  if (A.type === 'walk_out'){ if (!(o.steps > 0) && !(o.min > 0)) errs.push('впиши шаги или время'); }
+  else if (!A.wk && !(o.min > 0)) errs.push('впиши время в минутах');
+  const date = A.wk ? A.date : (($('#af-date') && $('#af-date').value) || A.date);
+  if (date > todayIso()) errs.push('день не может быть в будущем');
+  if (errs.length){ $('#af-err').innerHTML = '<div class="warn">Проверь: ' + esc(errs.join('; ')) + '.</div>'; return; }
+  const before = workoutLevel(DATA.days[date]);
+  if (A.wk){
+    const day = getDay(A.date); if (!day.workout){ closeSheet(); return; }
+    ['min', 'kcal', 'hr'].forEach(k => { if (o[k] > 0) day.workout[k] = o[k]; else if (k === 'min') day.workout.min = 0; else delete day.workout[k]; });
+    putDay(A.date, day); closeSheet(); toast('Сохранено'); return;
+  }
+  const rec = Object.assign({id:A.id && A.id !== 'legacy-steps' ? A.id : uid(), type:A.type, at:A.at || Date.now()}, o);
+  if (A.type === 'app' && A.vals && A.vals.name) rec.name = A.vals.name;
+  const src = getDay(A.date); src.acts = src.acts || [];
+  let idx = -1;
+  if (A.id === 'legacy-steps') delete src.steps;
+  else if (A.id){ idx = src.acts.findIndex(x => x.id === A.id); if (idx >= 0) src.acts.splice(idx, 1); }
+  if (date === A.date){ if (idx >= 0) src.acts.splice(idx, 0, rec); else src.acts.push(rec); putDay(date, src); }
+  else { if (A.id) putDay(A.date, src); const dst = getDay(date); dst.acts = dst.acts || []; dst.acts.push(rec); putDay(date, dst); }
+  const after = workoutLevel(DATA.days[date]);
+  closeSheet();
+  toast(after === 'full' && before !== 'full' ? 'Записано. Тренировка ' + (date === todayIso() ? 'дня' : fmtDate(date)) + ' засчитана' : date === todayIso() ? 'Записано' : 'Записано на ' + fmtDate(date));
+};
+ACT.actDel = () => {
+  const A = S.act, day = getDay(A.date);
+  if (A.wk) delete day.workout; else if (A.id === 'legacy-steps') delete day.steps; else day.acts = (day.acts || []).filter(x => x.id !== A.id);
+  putDay(A.date, day); closeSheet(); toast(A.wk ? 'Отметка убрана' : 'Запись удалена');
+};
 ACT.plNext = () => nextStep();
 ACT.plPrev = () => prevStep();
 ACT.plStart = () => { const s = curStep(); if (actx == null) beep(440, 1); if (s.kind === 'watch'){ P.watchFrom = Date.now(); P.remain = 0; } else P.endAt = Date.now() + P.remain; P.running = true; renderPlayer(); };
@@ -1975,8 +2211,12 @@ ACT.plSave = () => {
     const day = getDay(date), v = id => num($('#' + id).value);
     day.test = {chair:v('ts-chair') || null, push:v('ts-push') || null, pushLevel:$('#ts-pl').value, plank:v('ts-plank') || null, plankLevel:$('#ts-plk').value};
     if (v('ts-w') > 0) day.weight = v('ts-w'); if (v('ts-waist') > 0) day.waist = v('ts-waist'); if (v('ts-hips') > 0) day.hips = v('ts-hips');
-    day.workout = {level:'full', kind:'test', min, at:Date.now()}; putDay(date, day);
-  } else saveWorkout(date, P.sess.level, P.sess.kind, min);
+    day.workout = {level:'full', kind:'test', title:'Контрольный день', min, at:Date.now()}; putDay(date, day);
+  } else {
+    const ex = {title:P.sess.title}, kc = num(($('#fin-kcal') || {}).value), hr = num(($('#fin-hr') || {}).value);
+    if (kc > 0 && kc <= 5000) ex.kcal = Math.round(kc); if (hr >= 40 && hr <= 230) ex.hr = Math.round(hr);
+    saveWorkout(date, P.sess.level, P.sess.kind, min, ex);
+  }
   const lvl = P.sess.level; closePlayer(); toast(lvl === 'min' ? 'Минимум засчитан' : 'Засчитано');
 };
 ACT.saveMeasure = () => { const kg = num($('#ms-weight').value), w = num($('#ms-waist').value), h = num($('#ms-hips').value); if (!(kg > 0) && !(w > 0) && !(h > 0)){ toast('Введи хотя бы одно число'); return; } const date = todayIso(), day = getDay(date); if (kg > 0 && kg < 400) day.weight = Math.round(kg * 10) / 10; if (w > 0) day.waist = w; if (h > 0) day.hips = h; putDay(date, day); toast('Замеры записаны'); };
@@ -2001,7 +2241,7 @@ ACT.setTheme = el => {
 ACT.scan = () => openScanner();
 ACT.scanClose = () => closeScanner();
 ACT.scanType = () => { closeScanner(); const q = $('#q'); if (q) q.focus(); toast('Введи цифры под штрихкодом в поиск'); };
-ACT.openPlan = () => { if ($('#sheet')){ $('#sheet-root').innerHTML = ''; document.body.style.overflow = ''; S.add = null; S.edit = null; } S.tab = 'plan'; render(); window.scrollTo(0, 0); };
+ACT.openPlan = () => { if ($('#sheet')){ $('#sheet-root').innerHTML = ''; document.body.style.overflow = ''; S.add = null; S.edit = null; S.act = null; } S.tab = 'plan'; render(); window.scrollTo(0, 0); };
 ACT.authMode = el => { S.authMode = el.dataset.m; S.authMsg = null; render(); };
 ACT.authGo = async el => {
   const email = $('#au-email').value.trim(), pass = $('#au-pass').value, up = S.authMode === 'up';
@@ -2065,7 +2305,6 @@ ACT.teamInvite = () => {
 };
 
 CHG.weight = el => { const v = num(el.value), date = todayIso(), day = getDay(date); if (v > 0 && v < 400){ day.weight = Math.round(v * 10) / 10; putDay(date, day); toast('Вес записан'); } else if (!el.value.trim()){ delete day.weight; putDay(date, day); } };
-CHG.steps = el => { const v = Math.round(num(el.value)), date = todayIso(), day = getDay(date); if (v >= 0){ day.steps = v; putDay(date, day); } else if (!el.value.trim()){ delete day.steps; putDay(date, day); } };
 CHG.pfUnit = () => { const v = readPF(); Object.assign(S.add.form, v); renderAdd(); updatePFCheck(); };
 CHG.scanFile = async el => {
   const file = el.files && el.files[0]; el.value = ''; if (!file) return;
