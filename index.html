@@ -12,8 +12,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Сто дней">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#EDF1EF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1412" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#EDF2EF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#060B08" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap">
@@ -24,36 +24,44 @@ body{margin:0}
 img{max-width:100%}
 [hidden]{display:none!important}
 :root{
-  --bg:#EDF1EF; --surface:#FFFFFF; --surface-2:#E2E8E5; --field:#F7F9F8; --ink:#14201C; --muted:#5A6863; --line:#D2DAD6;
-  --accent:#2C4BD6; --accent-ink:#FFFFFF; --accent-soft:#DCE2FA;
+  --bg:#EDF2EF; --surface:#FFFFFF; --surface-2:#E1E9E4; --field:#F6F9F7; --ink:#0F1F17; --muted:#56695F; --line:#D0DBD4;
+  --accent:#1B7A4B; --accent-ink:#FFFFFF; --accent-soft:#D5EDDF;
+  --btn:#17603C; --btn-ink:#F1FBF5;
   --sun:#E3A414; --sun-soft:#FAEBC6;
   --good:#1F8657; --good-soft:#D6EEE2; --bad:#C43F37; --bad-soft:#F5DCDA;
-  --prot:#2C4BD6; --fat:#E3A414; --carb:#16917F;
+  --prot:#1B7A4B; --fat:#E3A414; --carb:#4A74D4;
   --scrim:rgba(8,14,12,.48);
   --font-display:"Unbounded","Arial Black",system-ui,sans-serif;
   --font-body:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
-  --bg:#0E1412; --surface:#171F1C; --surface-2:#222C28; --field:#1C2521; --ink:#E7EEEA; --muted:#97A59F; --line:#2D3934;
-  --accent:#8198FF; --accent-ink:#0B1235; --accent-soft:#232C56;
+  --bg:#060B08; --surface:#0F1813; --surface-2:#18241D; --field:#121D17; --ink:#E4F2EA; --muted:#8CA497; --line:#21332A;
+  --accent:#4FCB8A; --accent-ink:#04140B; --accent-soft:#11291C;
+  --btn:#1D6E45; --btn-ink:#EAF8F0;
   --sun:#F0BC44; --sun-soft:#3A3016;
-  --good:#4CC18B; --good-soft:#163428; --bad:#F27D74; --bad-soft:#3D1F1D;
-  --prot:#8198FF; --fat:#F0BC44; --carb:#4CC7B4; --scrim:rgba(0,0,0,.6); color-scheme:dark;
+  --good:#4CC18B; --good-soft:#143323; --bad:#F27D74; --bad-soft:#3D1F1D;
+  --prot:#4FCB8A; --fat:#F0BC44; --carb:#7D9BFF; --scrim:rgba(0,0,0,.6); color-scheme:dark;
 }}
 :root[data-theme="dark"]{
-  --bg:#0E1412; --surface:#171F1C; --surface-2:#222C28; --field:#1C2521; --ink:#E7EEEA; --muted:#97A59F; --line:#2D3934;
-  --accent:#8198FF; --accent-ink:#0B1235; --accent-soft:#232C56;
+  --bg:#060B08; --surface:#0F1813; --surface-2:#18241D; --field:#121D17; --ink:#E4F2EA; --muted:#8CA497; --line:#21332A;
+  --accent:#4FCB8A; --accent-ink:#04140B; --accent-soft:#11291C;
+  --btn:#1D6E45; --btn-ink:#EAF8F0;
   --sun:#F0BC44; --sun-soft:#3A3016;
-  --good:#4CC18B; --good-soft:#163428; --bad:#F27D74; --bad-soft:#3D1F1D;
-  --prot:#8198FF; --fat:#F0BC44; --carb:#4CC7B4; --scrim:rgba(0,0,0,.6); color-scheme:dark;
+  --good:#4CC18B; --good-soft:#143323; --bad:#F27D74; --bad-soft:#3D1F1D;
+  --prot:#4FCB8A; --fat:#F0BC44; --carb:#7D9BFF; --scrim:rgba(0,0,0,.6); color-scheme:dark;
 }
 *{box-sizing:border-box}
 html,body{min-height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
 button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0}
 textarea{resize:vertical;min-height:90px}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-height:46px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+body{overflow-x:clip}
+.pform{display:flex;flex-direction:column;gap:14px}
+#pr-err:empty{display:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 h1,h2,h3{text-wrap:balance;margin:0}
 p{margin:0}
@@ -70,11 +78,11 @@ p{margin:0}
 .small{font-size:13px}
 .tnum{font-variant-numeric:tabular-nums}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:11px 18px;font-weight:800;background:var(--accent);color:var(--accent-ink);font-size:15px;line-height:1.2;text-align:center}
-.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:11px 18px;font-weight:800;background:var(--btn);background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.10));color:var(--btn-ink);font-size:15px;line-height:1.2;text-align:center}
+.btn.ghost{background:var(--surface-2);background-image:none;color:var(--ink)}
 .btn.small{padding:7px 13px;font-size:13px}
 .btn.block{width:100%}
-.btn.danger{background:var(--bad-soft);color:var(--bad)}
+.btn.danger{background:var(--bad-soft);background-image:none;color:var(--bad)}
 .btn[disabled]{opacity:.5;cursor:default}
 .link{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:14px}
 .btns{display:flex;flex-wrap:wrap;gap:8px}
@@ -844,7 +852,7 @@ function toast(msg){ const r = $('#toast-root'); r.innerHTML = '<div class="toas
 function profileForm(p){
   p = p || {};
   const sel = (v, cur) => String(v) === String(cur) ? ' selected' : '';
-  return `<div class="fgrid">
+  return `<div class="pform"><div class="fgrid">
     <div class="full"><label class="f" for="pr-sex">Пол (нужен для формулы обмена)</label>
       <select id="pr-sex" data-inp="pr"><option value=""${p.sex ? '' : ' selected'}>Выбрать</option><option value="f"${sel('f', p.sex)}>Женский</option><option value="m"${sel('m', p.sex)}>Мужской</option></select></div>
     <div><label class="f" for="pr-age">Возраст, лет</label><input id="pr-age" inputmode="numeric" value="${esc(p.age || '')}" data-inp="pr"></div>
@@ -867,7 +875,7 @@ function profileForm(p){
   </div>
   <div class="preview" id="pr-preview"></div>
   <div id="pr-err"></div>
-  <button class="btn block" data-act="saveProfile">${S.profile ? 'Сохранить' : 'Начать челлендж'}</button>`;
+  <button class="btn block" data-act="saveProfile">${S.profile ? 'Сохранить' : 'Начать челлендж'}</button></div>`;
 }
 function readProfile(){
   const g = id => $('#' + id);
