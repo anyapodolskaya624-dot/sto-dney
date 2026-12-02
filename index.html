@@ -1103,10 +1103,41 @@ function scheduleOffSearch(q){
     if (S.add && S.add.view === 'search' && norm(S.add.q.trim()) === key) refreshResults();
   }, 650);
 }
+/* ---------- Russian-market database: Open Food Facts dump, stored in the app, works offline ---------- */
+const RU = {items:null, byCode:null, loading:null, err:false, count:0, dump:''};
+function parsePortions(s){ return String(s || '').split('|').filter(Boolean).map(x => { const k = x.lastIndexOf(':'); return {n:x.slice(0, k), g:Number(x.slice(k + 1))}; }); }
+function loadRu(){
+  if (RU.items) return Promise.resolve();
+  if (RU.loading) return RU.loading;
+  RU.err = false;
+  RU.loading = fetch('foods-ru.json').then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(j => {
+    const items = [], byCode = new Map();
+    (j.items || []).forEach(r => {
+      const codes = String(r[6] || '').split(' ').filter(Boolean);
+      const it = {key:'o' + (codes[0] || items.length), code:codes[0] || '', name:r[0], brand:r[1] || '', kcal:r[2], p:r[3], f:r[4], c:r[5], unit:r[8] === 'ml' ? 'ml' : 'g', portions:parsePortions(r[7]), src:'off', _n:norm(r[0] + ' ' + (r[1] || ''))};
+      items.push(it);
+      codes.forEach(c => { if (!byCode.has(c)) byCode.set(c, it); });
+    });
+    RU.items = items; RU.byCode = byCode; RU.count = items.length; RU.dump = j.dump || '';
+  }).catch(() => { RU.err = true; }).finally(() => { RU.loading = null; if (S.add && S.add.view === 'search') refreshResults(); });
+  return RU.loading;
+}
+function ruSearch(q, skip){
+  if (!RU.items) return [];
+  const words = norm(q).split(/\s+/).filter(Boolean); if (!words.length) return [];
+  const first = words[0], hits = [];
+  for (const it of RU.items){ if (!(it.code && skip.has(it.code)) && words.every(w => it._n.includes(w))){ hits.push(it); if (hits.length >= 600) break; } }
+  // база уже отсортирована по популярности; вперёд поднимаем то, что начинается с первого слова
+  return hits.map((it, i) => [it, i]).sort((a, b) => (b[0]._n.startsWith(first) - a[0]._n.startsWith(first)) || a[1] - b[1]).slice(0, 40).map(x => ruCopy(x[0]));
+}
+function ruCopy(it){ const o = Object.assign({}, it, {portions:it.portions.slice()}); delete o._n; return o; }
 async function lookupCode(code){
   const nc = normCode(code);
   const mine = Object.values(DATA.products).find(p => p.code && normCode(p.code) === nc);
   if (mine) return {status:'found', item:fromMy(mine)};
+  await loadRu();
+  const ru = RU.byCode && RU.byCode.get(nc);
+  if (ru) return {status:'found', item:ruCopy(ru)};
   return offLookup(code);
 }
 
@@ -1194,19 +1225,29 @@ function resultsHTML(){
   if (!q){
     const rec = recents().slice(0, 15), mine = Object.values(DATA.products).sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 15).map(fromMy).filter(p => !rec.some(r => r.pid === p.pid));
     A.list = rec.concat(mine);
-    if (!A.list.length) return '<p class="empty">Начни вводить название: «гречка», «творог 5», «банан». Для упаковок удобнее штрихкод.</p>';
+    if (!A.list.length) return '<p class="empty">Начни вводить название или бренд: «гречка», «творог 5», «простоквашино кефир». Для упаковок удобнее штрихкод.</p>';
     return (rec.length ? '<div class="res-h">Недавние</div>' + rec.map((it, i) => resRow(it, i)).join('') : '') + (mine.length ? '<div class="res-h">Мои продукты</div>' + mine.map((it, i) => resRow(it, i + rec.length)).join('') : '');
   }
   A.list = searchItems(q);
   let html = A.list.map((it, i) => resRow(it, i)).join('');
+  const codes = new Set(A.list.filter(x => x.code).map(x => normCode(x.code)));
+  if (q.length >= 2){
+    if (RU.items){
+      const ru = ruSearch(q, codes);
+      if (ru.length){ const base = A.list.length; A.list = A.list.concat(ru); ru.forEach(it => codes.add(it.code)); html += '<div class="res-h">Магазины России</div>' + ru.map((it, i) => resRow(it, base + i)).join(''); }
+    } else if (!RU.err){ loadRu(); html += '<div class="res-h">Магазины России</div><div class="busy"><span class="spin"></span>Загружаю базу…</div>'; }
+  }
   if (q.length >= 3){
     const st = OFFS.cache.get(norm(q));
-    html += '<div class="res-h">Магазинные продукты · Open Food Facts</div>';
+    html += '<div class="res-h">Онлайн · Open Food Facts, все страны</div>';
     if (!st){ html += '<div class="busy"><span class="spin"></span>Ищу…</div>'; scheduleOffSearch(q); }
     else if (st.err) html += `<p class="empty">${esc(st.err)}</p>`;
-    else if (!st.items.length) html += '<p class="empty">Ничего не нашлось. Попробуй другое слово, по-нидерландски или по-английски, или отсканируй штрихкод.</p>';
-    else { const base = A.list.length; A.list = A.list.concat(st.items); html += st.items.map((it, i) => resRow(it, base + i)).join(''); }
-  } else if (!A.list.length) html = '<p class="empty">Ничего не нашлось. Отсканируй штрихкод или добавь свой продукт.</p>';
+    else {
+      const more = st.items.filter(it => !codes.has(normCode(it.code)));
+      if (more.length){ const base = A.list.length; A.list = A.list.concat(more); html += more.map((it, i) => resRow(it, base + i)).join(''); }
+      else html += `<p class="empty">${st.items.length ? 'Всё, что нашлось онлайн, уже есть выше.' : 'Онлайн ничего не нашлось. Попробуй другое слово, по-нидерландски или по-английски, или отсканируй штрихкод.'}</p>`;
+    }
+  } else if (!A.list.length && !RU.loading) html = '<p class="empty">Ничего не нашлось. Отсканируй штрихкод или добавь свой продукт.</p>';
   return html;
 }
 function refreshResults(){ const r = $('#res'); if (r && S.add && S.add.view === 'search') r.innerHTML = resultsHTML(); }
@@ -1527,7 +1568,7 @@ function viewPlan(){
   <p>Взвешиваемся раз в две недели, в контрольные дни: утром после туалета, до еды и воды. В тот же день замеряем талию и бёдра. Между замерами вес может скакать на 0,5-1,5 кг из-за воды и соли, поэтому смотрим на то, как он меняется от замера к замеру. Если хочется взвеситься вне графика, это можно записать во вкладке «Прогресс».</p>
   <p>Чего ждать: ${t.weekly > 0.02 ? `при этой норме около <b>${fmt1(t.weekly)} кг в неделю</b>, за 100 дней примерно <b>${fmt1(total)} кг</b>.` : 'при этой норме вес, скорее всего, будет держаться на месте: она не меньше расхода.'} В первые недели уйдёт ещё немного воды, это нормально. Примерно через месяц, после третьего замера, вкладка «Прогресс» сравнит записанную еду и изменение веса и покажет фактический расход.</p>
   <h2>Как считается еда</h2>
-  <p>Калории и БЖУ хранятся на 100 г, итог считается от граммов без округлений. Магазинные продукты по штрихкоду и из поиска приходят из Open Food Facts - открытой базы с миллионами товаров, в том числе из Нидерландов и России. У каждого такого продукта проверяется, сходятся ли калории с белками, жирами и углеводами. Если не сходятся, приложение предупредит и предложит сверить с упаковкой. Исправленный продукт сохраняется как твой и дальше находится по штрихкоду.</p>
+  <p>Калории и БЖУ хранятся на 100 г, итог считается от граммов без округлений. Магазинные продукты приходят из Open Food Facts - открытой базы с миллионами товаров. Товары российских магазинов${RU.count ? ' (' + RU.count.toLocaleString('ru-RU') + ')' : ''} хранятся прямо в приложении: поиск и сканер находят их сразу, даже без интернета. Остальное, например продукты из Нидерландов, ищется онлайн. У каждого такого продукта проверяется, сходятся ли калории с белками, жирами и углеводами. Если не сходятся, приложение предупредит и предложит сверить с упаковкой. Исправленный продукт сохраняется как твой и дальше находится по штрихкоду.</p>
   <h2>Когда остановиться</h2>
   <p>Боль в груди, сильная одышка, головокружение, острая боль в суставах - тренировку прекратить. При хронических болезнях, беременности или лекарствах, которые влияют на давление и аппетит, план стоит сначала обсудить с врачом.</p>
   </article>`;
@@ -1582,7 +1623,14 @@ async function scanLoop(){
 }
 
 /* ---------- account ---------- */
-function newTeamCode(){ return 'STO-' + String(Math.floor(1000 + Math.random() * 9000)); }
+function newTeamCode(){ return String(Math.floor(100000 + Math.random() * 900000)); }
+const TRANSLIT = {'А':'A','Б':'B','В':'V','Г':'G','Д':'D','Е':'E','Ё':'E','Ж':'ZH','З':'Z','И':'I','Й':'I','К':'K','Л':'L','М':'M','Н':'N','О':'O','П':'P','Р':'R','С':'S','Т':'T','У':'U','Ф':'F','Х':'KH','Ц':'TS','Ч':'CH','Ш':'SH','Щ':'SCH','Ъ':'','Ы':'Y','Ь':'','Э':'E','Ю':'YU','Я':'YA'};
+// One team = one key: digits decide when there are 4+ of them, so «СТО-4821», «sto 4821» and «STO4821» all match «STO-4821».
+function canonTeam(s){
+  const u = String(s || '').toUpperCase(), d = u.replace(/\D/g, '');
+  if (d.length >= 4) return d.slice(0, 24);
+  return u.replace(/[А-ЯЁ]/g, c => TRANSLIT[c] || '').replace(/[^A-Z0-9]/g, '').slice(0, 24);
+}
 function normTeam(s){ return String(s || '').toUpperCase().trim().replace(/\s+/g, '-').replace(/[^A-ZА-ЯЁ0-9-]/g, '').slice(0, 24); }
 function authErr(e){
   const m = String(e && (e.message || e.error_description) || '').toLowerCase();
@@ -1683,8 +1731,11 @@ let boardT = null;
 function scheduleBoard(){ if (!SB || !S.uid) return; clearTimeout(boardT); boardT = setTimeout(pushBoard, 2500); }
 async function pushBoard(){
   const tm = DATA.meta.team;
-  if (!SB || !S.uid || !DATA.meta.profile || !tm || !tm.code || !tm.name) return;
-  try { const r = await SB.from('board').upsert({user_id:S.uid, team:tm.code, name:tm.name, stats:computeStats()}, {onConflict:'user_id'}); if (r.error) throw r.error; } catch(e){}
+  if (!SB || !S.uid || !tm || !tm.code || !tm.name) return;
+  const team = canonTeam(tm.code); if (team.length < 3) return;
+  const stats = DATA.meta.profile ? computeStats() : {day:0, index:0, discipline:0, accuracy:0, movement:0, strength:null, streak:0, best:0, week:0, badges:[], goal:null, setup:true};
+  try { const r = await SB.from('board').upsert({user_id:S.uid, team, name:tm.name, stats}, {onConflict:'user_id'}); if (r.error) throw r.error; S.boardPushErr = ''; }
+  catch(e){ S.boardPushErr = navigator.onLine === false ? 'Нет интернета: твои результаты уйдут в таблицу, когда появится сеть.' : 'Не получилось отправить твои результаты в таблицу. Нажми «Обновить» чуть позже.'; }
 }
 async function loadBoard(){
   if (!SB || !S.uid) return;
@@ -1720,15 +1771,15 @@ function viewTeam(){
   const list = rows.map((x, i) => {
     const st = x.stats, isMe = x.user_id === S.uid, strg = st.strength == null ? '' : ' · сила ' + (N(st.strength) > 0 ? '+' : '') + N(st.strength) + '%';
     return `<div class="br${isMe ? ' me' : ''}"><div class="br-rank">${i + 1}</div><div class="br-main"><div class="br-name">${esc(String(x.name || 'Без имени').slice(0, 24))}${isMe ? ' <span class="badge">ты</span>' : ''}${topWeek > 0 && N(st.week) === topWeek ? ' <span class="badge half">лидер недели</span>' : ''}</div>
-      <div class="br-chips">день ${N(st.day)} · дисциплина ${N(st.discipline)}% · точность ${N(st.accuracy)}% · движение ${N(st.movement)}%${strg} · серия ${N(st.streak)} · неделя ${N(st.week)} оч. · значков ${Array.isArray(st.badges) ? st.badges.length : 0}${st.goal != null ? ' · путь к цели ' + N(st.goal) + '%' : ''}</div></div>
+      <div class="br-chips">${st.setup ? 'ещё заполняет профиль' : `день ${N(st.day)} · дисциплина ${N(st.discipline)}% · точность ${N(st.accuracy)}% · движение ${N(st.movement)}%${strg} · серия ${N(st.streak)} · неделя ${N(st.week)} оч. · значков ${Array.isArray(st.badges) ? st.badges.length : 0}${st.goal != null ? ' · путь к цели ' + N(st.goal) + '%' : ''}`}</div></div>
       <div class="br-idx"><b>${N(st.index)}</b><span>индекс</span></div></div>`;
   }).join('');
   return `<div class="stack">
     <section class="card"><div class="row"><h3 style="margin:0">Команда ${esc(t.code)}</h3><button class="btn small ghost" data-act="teamRefresh">Обновить</button></div>
-      ${S.boardErr ? `<div class="warn" style="margin-top:10px">${esc(S.boardErr)}</div>` : ''}
+      ${S.boardErr || S.boardPushErr ? `<div class="warn" style="margin-top:10px">${esc(S.boardErr || S.boardPushErr)}</div>` : ''}
       <div style="margin-top:8px">${list}</div>
-      ${rows.length < 2 ? '<p class="small muted" style="margin-top:8px">Пока в команде только ты. Отправь подругам приглашение ниже.</p>' : ''}</section>
-    <section class="card stack"><h3 style="margin:0">Пригласить подруг</h3><p>Отправь ссылку на приложение и код команды. Его вписывают при регистрации.</p><div class="code">${esc(t.code)}</div>
+      ${rows.length < 2 ? '<p class="small muted" style="margin-top:8px">Пока в команде только ты. Отправь подругам приглашение ниже. Если подруга уже ввела код, а её здесь нет, пусть закроет приложение и откроет заново, а потом проверит код в «Профиле»: в коде важны цифры.</p>' : ''}</section>
+    <section class="card stack"><h3 style="margin:0">Пригласить подруг</h3><p>Отправь ссылку на приложение и код команды. Его вписывают при регистрации или потом в «Профиле». Главное в коде - цифры, буквы и дефис можно не набирать.</p><div class="code">${esc(t.code)}</div>
       <button class="btn" data-act="teamInvite">Скопировать приглашение</button><div id="inv"></div></section>
     ${mine}${badges}${rules}</div>`;
 }
@@ -1989,6 +2040,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
   S.ready = true; render();
   if (S.uid) pushBoard();
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  setTimeout(loadRu, 2500); // база магазинов России подгружается в фоне, чтобы поиск и сканер работали сразу
 })();
 window.addEventListener('online', async () => {
   setSync('');
