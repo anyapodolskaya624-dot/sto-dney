@@ -14,6 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#EDF2EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#060B08" media="(prefers-color-scheme: dark)">
+<script>try{var t=localStorage.getItem('sto-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap">
@@ -1711,7 +1712,9 @@ function viewTeam(){
 /* ---------- settings ---------- */
 function openSettings(){
   const t = DATA.meta.team || {};
+  const th = getTheme();
   openSheet(`<div class="sh-head"><h2>Профиль и нормы</h2><button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div>
+  <div><h3 class="eyebrow" style="margin:0 0 8px">Тема</h3><div class="chips" role="group" aria-label="Тема">${[['auto','Как в телефоне'],['light','Светлая'],['dark','Тёмная']].map(([k, n]) => `<button class="chip" data-act="setTheme" data-th="${k}" aria-pressed="${th === k}">${n}</button>`).join('')}</div></div>
   ${profileForm(S.profile)}
   ${SB ? `<h3 class="eyebrow" style="margin-top:6px">Команда</h3>${teamForm(t)}` : ''}
   <button class="btn ghost" data-act="openPlan">Как устроен челлендж</button>
@@ -1823,6 +1826,18 @@ ACT.export = () => {
   try { navigator.clipboard.writeText(txt).then(() => toast('Скопировано, вставь в заметки или письмо себе'), fallback); } catch(e){ fallback(); }
 };
 
+function getTheme(){ try { const t = localStorage.getItem('sto-theme'); return t === 'light' || t === 'dark' ? t : 'auto'; } catch(e){ return 'auto'; } }
+function applyTheme(t){
+  const r = document.documentElement;
+  if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t); else r.removeAttribute('data-theme');
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { const dark = t === 'dark' || (t === 'auto' && /dark/.test(m.getAttribute('media') || '')); m.setAttribute('content', dark ? '#060B08' : '#EDF2EF'); });
+}
+ACT.setTheme = el => {
+  const t = el.dataset.th;
+  try { if (t === 'auto') localStorage.removeItem('sto-theme'); else localStorage.setItem('sto-theme', t); } catch(e){}
+  applyTheme(t);
+  document.querySelectorAll('[data-act="setTheme"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.th === t)));
+};
 ACT.scan = () => openScanner();
 ACT.scanClose = () => closeScanner();
 ACT.scanType = () => { closeScanner(); const q = $('#q'); if (q) q.focus(); toast('Введи цифры под штрихкодом в поиск'); };
@@ -1945,6 +1960,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 /* ---------- boot ---------- */
 (async function boot(){
+  applyTheme(getTheme());
   await initBackend();
   S.ready = true; render();
   if (S.uid) pushBoard();
