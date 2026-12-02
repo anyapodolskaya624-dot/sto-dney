@@ -1021,13 +1021,14 @@ function recents(){
   });
   return Array.from(seen.values());
 }
-function srcLabel(it){ return it.src === 'my' ? '<span class="src my">моё</span>' : it.src === 'off' ? '<span class="src">магазин</span>' : it.src === 'ai' ? '<span class="src ai">оценка</span>' : ''; }
+function srcLabel(it){ return it.src === 'my' ? '<span class="src my">моё</span>' : it.src === 'fix' ? '<span class="src my">сверено с упаковкой</span>' : it.src === 'off' ? '<span class="src">магазин</span>' : it.src === 'ai' ? '<span class="src ai">оценка</span>' : ''; }
 function searchItems(q){
   const words = norm(q).split(/\s+/).filter(Boolean);
   const hit = s => { const n = norm(s); return words.every(w => n.includes(w)); };
   const out = [], keys = new Set();
   const push = it => { if (!keys.has(it.key)){ keys.add(it.key); out.push(it); } };
   Object.values(DATA.products).forEach(p => { if (hit(p.name + ' ' + (p.brand || '') + ' ' + (p.code || ''))) push(fromMy(p)); });
+  if (FIX.list){ const mineCodes = new Set(Object.values(DATA.products).map(p => normCode(p.code)).filter(Boolean)); FIX.list.forEach(it => { if (!mineCodes.has(it.code) && words.every(w => it._n.includes(w))) push(it); }); }
   recents().forEach(it => { if (hit(it.name + ' ' + (it.brand || ''))) push(it); });
   const first = words[0] || '';
   BASE.filter(b => words.every(w => b._n.includes(w))).sort((a, b) => (b._n.startsWith(first) - a._n.startsWith(first)) || a.name.length - b.name.length).forEach(push);
@@ -1135,10 +1136,53 @@ async function lookupCode(code){
   const nc = normCode(code);
   const mine = Object.values(DATA.products).find(p => p.code && normCode(p.code) === nc);
   if (mine) return {status:'found', item:fromMy(mine)};
+  const fx = await fixLookup(nc);
+  if (fx) return {status:'found', item:fx};
   await loadRu();
   const ru = RU.byCode && RU.byCode.get(nc);
   if (ru) return {status:'found', item:ruCopy(ru)};
   return offLookup(code);
+}
+
+/* ---------- shared fixes: a product checked against its package by anyone in the app works for everyone ---------- */
+const FIX = {list:null, loading:null};
+function fixToItem(code, d){
+  if (!d || typeof d !== 'object') return null;
+  const n = v => { const x = Number(v); return isFinite(x) && x >= 0 ? Math.round(x * 10) / 10 : 0; };
+  const name = String(d.name || '').slice(0, 120); if (!name) return null;
+  const kcal = n(d.kcal); if (kcal > 950) return null;
+  const portions = Array.isArray(d.portions) ? d.portions.slice(0, 3).map(x => ({n:String(x && x.n || 'порция').slice(0, 30), g:n(x && x.g)})).filter(x => x.g > 0) : [];
+  const brand = String(d.brand || '').slice(0, 60);
+  return {key:'f' + code, code, name, brand, unit:d.unit === 'ml' ? 'ml' : 'g', kcal, p:n(d.p), f:n(d.f), c:n(d.c), portions, src:'fix', _n:norm(name + ' ' + brand)};
+}
+function loadFixes(){
+  if (!SB || !S.uid) return Promise.resolve([]);
+  if (FIX.list) return Promise.resolve(FIX.list);
+  if (!FIX.loading) FIX.loading = (async () => {
+    try { const r = await SB.from('fixes').select('code,data').limit(2000); if (r.error) throw r.error; FIX.list = (r.data || []).map(x => fixToItem(String(x.code), x.data)).filter(Boolean); shareMyProducts(); }
+    catch(e){ FIX.list = null; }
+    FIX.loading = null; refreshResults(); return FIX.list || [];
+  })();
+  return FIX.loading;
+}
+async function fixLookup(nc){
+  if (!SB || !S.uid || nc.length < 4) return null;
+  if (FIX.list){ const hit = FIX.list.find(x => x.code === nc); return hit || null; }
+  try { const r = await SB.from('fixes').select('code,data').eq('code', nc).maybeSingle(); if (r.error || !r.data) return null; return fixToItem(nc, r.data.data); } catch(e){ return null; }
+}
+async function shareFix(prod){
+  const nc = normCode(prod.code);
+  if (!SB || !S.uid || nc.length < 4 || nc.length > 14) return;
+  const data = {name:prod.name, brand:prod.brand || '', unit:prod.unit || 'g', kcal:prod.kcal, p:prod.p, f:prod.f, c:prod.c, portions:prod.portions || []};
+  try {
+    const r = await SB.from('fixes').upsert({code:nc, data, user_id:S.uid}, {onConflict:'code'}); if (r.error) throw r.error;
+    if (FIX.list){ FIX.list = FIX.list.filter(x => x.code !== nc); const it = fixToItem(nc, data); if (it) FIX.list.push(it); }
+  } catch(e){}
+}
+function shareMyProducts(){
+  if (!FIX.list || S.sharedOnce) return; S.sharedOnce = true;
+  const have = new Set(FIX.list.map(x => x.code));
+  Object.values(DATA.products).forEach(p => { const nc = normCode(p.code); if (nc.length >= 4 && !have.has(nc)) shareFix(p); });
 }
 
 /* ---------- barcode from a photo ---------- */
@@ -1192,7 +1236,7 @@ function closeSheet(){ $('#sheet-root').innerHTML = ''; document.body.style.over
 function setSheet(html){ const s = $('#sheet'); if (s){ s.innerHTML = html; s.scrollTop = 0; } else openSheet(html); }
 function defaultMeal(){ const h = new Date().getHours(); return h < 11 ? 'b' : h < 16 ? 'l' : h < 18 ? 's' : h < 22 ? 'd' : 's'; }
 function mealChips(cur){ return `<div class="chips" role="group" aria-label="Приём пищи">${MEALS.map(([k, n]) => `<button class="chip" data-act="setMeal" data-meal="${k}" aria-pressed="${k === cur}">${n}</button>`).join('')}</div>`; }
-function openAdd(meal, date){ S.add = {meal:meal || defaultMeal(), date:date || todayIso(), q:'', view:'search', list:[]}; openSheet(''); renderAdd(); }
+function openAdd(meal, date){ S.add = {meal:meal || defaultMeal(), date:date || todayIso(), q:'', view:'search', list:[]}; openSheet(''); renderAdd(); loadFixes(); }
 function renderAdd(){
   const A = S.add; if (!A) return;
   if (A.view === 'search') setSheet(addSearchHTML());
@@ -1260,7 +1304,7 @@ function addItemHTML(){
   <div><h2 class="it-name">${esc(it.name)}${srcLabel(it)}</h2>${it.brand || it.qty ? `<div class="muted">${esc([it.brand, it.qty].filter(Boolean).join(' · '))}</div>` : ''}</div>
   <div class="per100">На 100 ${u}: <b>${fmtK(it.kcal)} ккал</b> · Б ${fmtM(it.p)} · Ж ${fmtM(it.f)} · У ${fmtM(it.c)}</div>
   ${it.src === 'ai' ? '<div class="warn">Это примерная оценка. Если есть упаковка, лучше отсканировать штрихкод.</div>' : ''}
-  ${it.src === 'off' ? '<p class="small muted">Цифры из открытой базы Open Food Facts, их вносят покупатели, и рецепт мог поменяться. Если на упаковке другие, нажми «Исправить цифры» внизу: дальше этот продукт будет находиться с твоими цифрами.</p>' : ''}
+  ${it.src === 'off' ? '<p class="small muted">Цифры из открытой базы Open Food Facts, их вносят покупатели, и рецепт мог поменяться. Если на упаковке другие, нажми «Исправить цифры» внизу: исправленные цифры увидишь и ты, и подруги.</p>' : ''}
   ${!chk.ok ? `<div class="warn">Цифры не сходятся: по белкам, жирам и углеводам выходит около ${chk.calc} ккал. Так бывает из-за клетчатки, сахарозаменителей или алкоголя, но может быть и ошибка в базе. <button class="link" data-act="editItem">Сверить с упаковкой</button></div>` : ''}
   <div><label class="f" for="amt">Сколько, ${u}</label><div class="amt"><input id="amt" inputmode="decimal" value="${esc(fmt1(A.g))}" data-inp="amt"><span>${u}</span></div></div>
   <div class="chips">${chips.map(c => `<button class="chip" data-act="portion" data-g="${c.g}">${esc(c.n)}${c.n.indexOf(String(c.g)) === -1 ? ' · ' + fmtM(c.g) + ' ' + u : ''}</button>`).join('')}</div>
@@ -1840,7 +1884,7 @@ ACT.newProduct = () => openForm({code:S.add.code || ((/^\d{8,14}$/.test(S.add.q.
 ACT.editItem = () => {
   const it = S.add.item;
   if (it.src === 'my'){ const p = DATA.products[it.pid]; openForm({id:p.id, name:p.name, brand:p.brand, code:p.code, unit:p.unit, kcal:p.kcal, p:p.p, f:p.f, c:p.c, pn:p.portions && p.portions[0] ? p.portions[0].n : '', pg:p.portions && p.portions[0] ? p.portions[0].g : null, src:p.src}); }
-  else openForm({name:it.name, brand:it.brand, code:it.code, unit:it.unit, kcal:it.kcal, p:it.p, f:it.f, c:it.c, pn:it.portions && it.portions[0] ? it.portions[0].n : '', pg:it.portions && it.portions[0] ? it.portions[0].g : null, src:it.src === 'off' ? 'off-fixed' : 'manual', note:'Поправь цифры по упаковке. Продукт сохранится как твой и будет находиться по штрихкоду.'});
+  else openForm({name:it.name, brand:it.brand, code:it.code, unit:it.unit, kcal:it.kcal, p:it.p, f:it.f, c:it.c, pn:it.portions && it.portions[0] ? it.portions[0].n : '', pg:it.portions && it.portions[0] ? it.portions[0].g : null, src:it.src === 'off' ? 'off-fixed' : 'manual', note:'Поправь цифры по упаковке. Исправление сохранится у тебя и у подруг: дальше этот штрихкод у всех найдётся с новыми цифрами.'});
 };
 ACT.saveProduct = () => {
   const v = readPF(), pf = S.add.form;
@@ -1848,7 +1892,7 @@ ACT.saveProduct = () => {
   if (!(v.kcal >= 0)){ toast('Нужны калории на 100 ' + (v.unit === 'ml' ? 'мл' : 'г')); return; }
   const id = pf.id || ('p' + uid());
   const prod = {id, name:v.name, brand:v.brand, code:v.code, unit:v.unit, kcal:v.kcal, p:v.p, f:v.f, c:v.c, portions:v.pg > 0 ? [{n:v.pn || 'порция', g:v.pg}] : [], src:pf.src || 'manual', created:(pf.id && DATA.products[pf.id] && DATA.products[pf.id].created) || Date.now()};
-  putProduct(prod); toast('Продукт сохранён'); pickItem(fromMy(prod));
+  putProduct(prod); if (prod.code) shareFix(prod); toast(prod.code ? 'Сохранено: подруги тоже увидят эти цифры' : 'Продукт сохранён'); pickItem(fromMy(prod));
 };
 ACT.deleteProduct = () => { const id = S.add.form.id; delete DATA.products[id]; persist('products', id, null); toast('Удалено из моих продуктов'); S.add.view = 'search'; renderAdd(); };
 ACT.describe = () => { S.add.view = 'describe'; S.add.ds = {}; renderAdd(); };
