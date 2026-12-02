@@ -1734,8 +1734,12 @@ async function pushBoard(){
   if (!SB || !S.uid || !tm || !tm.code || !tm.name) return;
   const team = canonTeam(tm.code); if (team.length < 3) return;
   const stats = DATA.meta.profile ? computeStats() : {day:0, index:0, discipline:0, accuracy:0, movement:0, strength:null, streak:0, best:0, week:0, badges:[], goal:null, setup:true};
-  try { const r = await SB.from('board').upsert({user_id:S.uid, team, name:tm.name, stats}, {onConflict:'user_id'}); if (r.error) throw r.error; S.boardPushErr = ''; }
-  catch(e){ S.boardPushErr = navigator.onLine === false ? 'Нет интернета: твои результаты уйдут в таблицу, когда появится сеть.' : 'Не получилось отправить твои результаты в таблицу. Нажми «Обновить» чуть позже.'; }
+  // Delete + plain insert instead of upsert: an upsert must also pass the read rule (same team), which a first row or a changed code cannot.
+  try {
+    const d = await SB.from('board').delete().eq('user_id', S.uid); if (d.error) throw d.error;
+    const r = await SB.from('board').insert({user_id:S.uid, team, name:tm.name, stats}); if (r.error) throw r.error;
+    S.boardPushErr = '';
+  } catch(e){ S.boardPushErr = navigator.onLine === false ? 'Нет интернета: твои результаты уйдут в таблицу, когда появится сеть.' : 'Не получилось отправить твои результаты в таблицу. Нажми «Обновить» чуть позже. Причина: ' + String(e && (e.message || e.code) || 'неизвестна').slice(0, 160); }
 }
 async function loadBoard(){
   if (!SB || !S.uid) return;
