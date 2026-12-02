@@ -940,6 +940,17 @@ function workoutBadge(day){
   if (!day || !day.workout) return '';
   return day.workout.level === 'full' ? '<span class="badge ok">Сделано</span>' : '<span class="badge half">Минимум сделан</span>';
 }
+function nextWeighDate(d){
+  const nd = TEST_DAYS.find(x => x >= Math.max(1, d));
+  return nd ? {day:nd, date:addDays(S.profile.start, nd - 1)} : null;
+}
+function weighRow(d, day){
+  if (TEST_DAYS.includes(d) || (day && day.weight)) return `<div class="ck"><div><div class="lbl">Вес</div><div class="sub">${TEST_DAYS.includes(d) ? 'контрольный день: утром, натощак' : 'записан сегодня'}</div></div><div class="unit-in"><input id="ck-weight" inputmode="decimal" placeholder="0,0" value="${day && day.weight ? fmt1(day.weight) : ''}" data-chg="weight" aria-label="Вес, кг"><span class="muted">кг</span></div></div>`;
+  const nw = nextWeighDate(d);
+  if (!nw) return '';
+  const left = diffDays(todayIso(), nw.date);
+  return `<div class="ck"><div><div class="lbl">Вес</div><div class="sub">взвешивание раз в две недели, в контрольный день</div></div><div class="small muted" style="text-align:right">${fmtDate(nw.date)}<br>через ${left} ${plural(left, 'день', 'дня', 'дней')}</div></div>`;
+}
 function viewToday(){
   const today = todayIso(), d = cday(today), day = DATA.days[today];
   let hero;
@@ -963,7 +974,7 @@ function viewToday(){
     ${wcard}
     <section class="card"><h3>Еда</h3>${meals}</section>
     <section class="card"><h3>Чек-лист дня</h3>
-      <div class="ck"><div><div class="lbl">Вес утром</div><div class="sub">натощак, после туалета</div></div><div class="unit-in"><input id="ck-weight" inputmode="decimal" placeholder="0,0" value="${day && day.weight ? fmt1(day.weight) : ''}" data-chg="weight" aria-label="Вес утром, кг"><span class="muted">кг</span></div></div>
+      ${weighRow(d, day)}
       <div class="ck"><div><div class="lbl">Шаги</div><div class="sub">цель этапа ${ph.steps.toLocaleString('ru-RU')}</div></div><div class="unit-in"><input id="ck-steps" inputmode="numeric" placeholder="0" value="${steps || ''}" data-chg="steps" aria-label="Шаги за день"></div></div>
       <div class="ck"><div><div class="lbl">Вода</div><div class="sub">стаканы по 250 мл</div></div><div class="stepper"><button data-act="water" data-d="-1" aria-label="Минус стакан">−</button><b>${water} / ${S.T.water}</b><button data-act="water" data-d="1" aria-label="Плюс стакан">+</button></div></div>
     </section>
@@ -1415,7 +1426,7 @@ function viewSport(){
 /* ---------- progress ---------- */
 function weightChart(){
   const ws = weightSeries();
-  if (ws.length < 2) return '<p class="empty">Вноси вес по утрам на вкладке «Сегодня». После двух замеров здесь появится график со средним за 7 дней.</p>';
+  if (ws.length < 2) return '<p class="empty">Вес записывается в контрольные дни, раз в две недели. После второго замера здесь появится график.</p>';
   const W = 520, H = 210, L = 38, R = 12, Tp = 12, B = 26;
   const d0 = ws[0].date, d1 = ws[ws.length - 1].date, span = Math.max(1, diffDays(d0, d1));
   const avg = ws.map(x => ({date:x.date, kg:avgAround(ws, x.date)}));
@@ -1433,7 +1444,7 @@ function weightChart(){
     ${showGoal ? `<line class="goal" x1="${L}" x2="${W - R}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}"/><text x="${W - R}" y="${(Y(goal) - 5).toFixed(1)}" text-anchor="end">цель ${fmt1(goal)}</text>` : ''}
     ${pts}<path class="avg" d="${line}"/><circle class="last" cx="${X(last.date).toFixed(1)}" cy="${Y(last.kg).toFixed(1)}" r="5"/>
     <text x="${L}" y="${H - 6}">${fmtDate(d0)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${fmtDate(d1)}</text></svg>
-    <div class="legend"><span><b style="background:var(--accent)"></b>среднее за 7 дней</span><span><b style="background:var(--muted);opacity:.55;border-radius:50%"></b>замеры</span>${showGoal ? '<span><b style="background:var(--good)"></b>цель</span>' : ''}</div>`;
+    <div class="legend"><span><b style="background:var(--accent)"></b>${ws.length >= 5 && span / (ws.length - 1) <= 3 ? 'среднее за 7 дней' : 'изменение веса'}</span><span><b style="background:var(--muted);opacity:.55;border-radius:50%"></b>замеры</span>${showGoal ? '<span><b style="background:var(--good)"></b>цель</span>' : ''}</div>`;
 }
 function kcalChart(){
   const W = 520, H = 170, L = 8, R = 8, Tp = 16, B = 26, today = todayIso(), t = S.T.kcal;
@@ -1454,13 +1465,15 @@ function kcalChart(){
   ${logged.length ? `<p class="small muted" style="margin-top:8px">В среднем ${fmtK(avg)} ккал в записанные дни (${logged.length} из 14).</p>` : ''}`;
 }
 function realTdee(){
-  const ws = weightSeries(); if (ws.length < 8) return null;
-  const end = ws[ws.length - 1].date, start = addDays(end, -20);
-  if (ws[0].date > addDays(end, -13)) return null;
-  const a = avgAround(ws, addDays(end, -14)), b = avgAround(ws, end); if (a == null || b == null) return null;
-  let sum = 0, n = 0; for (let k = 0; k < 21; k++){ const d = addDays(start, k), kc = dayKcal(DATA.days[d]); if (kc >= S.T.kcal * 0.5){ sum += kc; n++; } }
-  if (n < 10) return null;
-  return {tdee:Math.round((sum / n + (a - b) * 7700 / 14) / 10) * 10, intake:Math.round(sum / n), loss:a - b, days:n};
+  const ws = weightSeries(); if (ws.length < 2) return null;
+  const last = ws[ws.length - 1];
+  const first = ws.filter(x => diffDays(x.date, last.date) >= 28).pop();
+  if (!first) return null;
+  const span = diffDays(first.date, last.date);
+  const a = avgAround(ws, first.date), b = avgAround(ws, last.date);
+  let sum = 0, n = 0; for (let k = 0; k < span; k++){ const kc = dayKcal(DATA.days[addDays(first.date, k)]); if (kc >= S.T.kcal * 0.5){ sum += kc; n++; } }
+  if (n < span * 0.6) return null;
+  return {tdee:Math.round((sum / n + (a - b) * 7700 / span) / 10) * 10, intake:Math.round(sum / n), loss:(a - b) / span * 14, days:n};
 }
 function viewProgress(){
   const ws = weightSeries(), p = S.profile, cur = currentWeight();
@@ -1480,7 +1493,8 @@ function viewProgress(){
     <div class="legend"><span><b style="background:var(--accent)"></b>тренировка и еда: ${cnt.done}</span><span><b style="background:var(--sun)"></b>что-то одно: ${cnt.half}</span><span><b style="background:var(--bad-soft)"></b>пропуск: ${cnt.miss}</span></div></section>
   <section class="card"><h3>Тесты силы</h3>${tests.length ? `<div class="tw"><table class="t"><tr><th>День</th><th>Стул, раз</th><th>Отжимания</th><th>Планка</th></tr>${tests.map(x => `<tr><td>${cday(x.date)}</td><td>${x.t.chair || '-'}</td><td>${x.t.push || '-'} ${x.t.pushLevel ? '<span class="muted small">' + esc(x.t.pushLevel) + '</span>' : ''}</td><td>${x.t.plank ? x.t.plank + ' с' : '-'} ${x.t.plankLevel ? '<span class="muted small">' + esc(x.t.plankLevel) + '</span>' : ''}</td></tr>`).join('')}</table></div>` : '<p class="empty">Тесты в контрольные дни, раз в две недели. Результаты появятся здесь.</p>'}</section>
   <section class="card"><h3>Замеры</h3>${meas.length ? `<div class="tw"><table class="t"><tr><th>Дата</th><th>Талия</th><th>Бёдра</th></tr>${meas.map(k => `<tr><td>${fmtDate(k)}</td><td>${DATA.days[k].waist ? fmt1(DATA.days[k].waist) : '-'}</td><td>${DATA.days[k].hips ? fmt1(DATA.days[k].hips) : '-'}</td></tr>`).join('')}</table></div>` : ''}
-    <div class="fgrid" style="margin-top:10px"><div><label class="f" for="ms-waist">Талия сегодня, см</label><input id="ms-waist" inputmode="decimal"></div><div><label class="f" for="ms-hips">Бёдра сегодня, см</label><input id="ms-hips" inputmode="decimal"></div></div>
+    <div class="fgrid" style="margin-top:10px"><div><label class="f" for="ms-weight">Вес сегодня, кг</label><input id="ms-weight" inputmode="decimal"></div><div><label class="f" for="ms-waist">Талия, см</label><input id="ms-waist" inputmode="decimal"></div><div><label class="f" for="ms-hips">Бёдра, см</label><input id="ms-hips" inputmode="decimal"></div></div>
+    <p class="small muted" style="margin-top:8px">Обычно всё это записывается в контрольный день. Здесь можно добавить замер вне графика.</p>
     <button class="btn ghost small" style="margin-top:10px" data-act="saveMeasure">Записать замеры</button></section>
   </div>`;
 }
@@ -1510,8 +1524,8 @@ function viewPlan(){
     <li>Праздники и гости: цель такого дня - не набрать. Можно до ${Math.round(t.kcal * 1.15 / 10) * 10} ккал, всё записать, вместо силовой - прогулка.</li>
   </ul>
   <h2>Вес</h2>
-  <p>Взвешиваться каждое утро после туалета, до еды и воды. Вес скачет на 0,5-1,5 кг из-за воды и соли, поэтому смотрим на среднее за 7 дней, а не на одно число.</p>
-  <p>Чего ждать: ${t.weekly > 0.02 ? `при этой норме около <b>${fmt1(t.weekly)} кг в неделю</b>, за 100 дней примерно <b>${fmt1(total)} кг</b>.` : 'при этой норме вес, скорее всего, будет держаться на месте: она не меньше расхода.'} В первую неделю уйдёт ещё немного воды, это нормально. Через 3 недели вкладка «Прогресс» сравнит записанную еду и средний вес и покажет фактический расход.</p>
+  <p>Взвешиваемся раз в две недели, в контрольные дни: утром после туалета, до еды и воды. В тот же день замеряем талию и бёдра. Между замерами вес может скакать на 0,5-1,5 кг из-за воды и соли, поэтому смотрим на то, как он меняется от замера к замеру. Если хочется взвеситься вне графика, это можно записать во вкладке «Прогресс».</p>
+  <p>Чего ждать: ${t.weekly > 0.02 ? `при этой норме около <b>${fmt1(t.weekly)} кг в неделю</b>, за 100 дней примерно <b>${fmt1(total)} кг</b>.` : 'при этой норме вес, скорее всего, будет держаться на месте: она не меньше расхода.'} В первые недели уйдёт ещё немного воды, это нормально. Примерно через месяц, после третьего замера, вкладка «Прогресс» сравнит записанную еду и изменение веса и покажет фактический расход.</p>
   <h2>Как считается еда</h2>
   <p>Калории и БЖУ хранятся на 100 г, итог считается от граммов без округлений. Магазинные продукты по штрихкоду и из поиска приходят из Open Food Facts - открытой базы с миллионами товаров, в том числе из Нидерландов и России. У каждого такого продукта проверяется, сходятся ли калории с белками, жирами и углеводами. Если не сходятся, приложение предупредит и предложит сверить с упаковкой. Исправленный продукт сохраняется как твой и дальше находится по штрихкоду.</p>
   <h2>Когда остановиться</h2>
@@ -1829,7 +1843,7 @@ ACT.plSave = () => {
   } else saveWorkout(date, P.sess.level, P.sess.kind, min);
   const lvl = P.sess.level; closePlayer(); toast(lvl === 'min' ? 'Минимум засчитан' : 'Засчитано');
 };
-ACT.saveMeasure = () => { const w = num($('#ms-waist').value), h = num($('#ms-hips').value); if (!(w > 0) && !(h > 0)){ toast('Введи хотя бы одно число'); return; } const date = todayIso(), day = getDay(date); if (w > 0) day.waist = w; if (h > 0) day.hips = h; putDay(date, day); toast('Замеры записаны'); };
+ACT.saveMeasure = () => { const kg = num($('#ms-weight').value), w = num($('#ms-waist').value), h = num($('#ms-hips').value); if (!(kg > 0) && !(w > 0) && !(h > 0)){ toast('Введи хотя бы одно число'); return; } const date = todayIso(), day = getDay(date); if (kg > 0 && kg < 400) day.weight = Math.round(kg * 10) / 10; if (w > 0) day.waist = w; if (h > 0) day.hips = h; putDay(date, day); toast('Замеры записаны'); };
 ACT.export = () => {
   const txt = JSON.stringify(DATA);
   const fallback = () => { $('#exp').innerHTML = '<label class="f" for="exp-t">Выдели и скопируй:</label><textarea id="exp-t" readonly></textarea>'; const t = $('#exp-t'); t.value = txt; t.select(); };
