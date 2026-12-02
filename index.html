@@ -249,6 +249,12 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-b
 .phase h4{margin:0 0 2px;font-size:15px}
 details.ex{border-top:1px solid var(--line);padding:10px 0}
 .alist>.al:first-child{border-top:0}
+.wk-alt{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.wk-alt-h{font-size:12px;color:var(--muted);font-weight:800;letter-spacing:.02em}
+.wk-alt-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.alt-btn{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--surface-2);font-weight:800;font-size:13.5px;text-align:left;line-height:1.2;min-width:0}
+.alt-btn .ico{width:20px;height:20px;color:var(--accent);flex:none}
+.alt-btn small{display:block;font-weight:600;font-size:11.5px;color:var(--muted);margin-top:2px}
 .al{display:grid;grid-template-columns:36px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 0;border-top:1px solid var(--line)}
 .al>span:nth-child(2){min-width:0}
 .ai{width:36px;height:36px;border-radius:12px;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;flex:none}
@@ -1089,10 +1095,16 @@ function workoutBadge(day){
   return l === 'full' ? '<span class="badge ok">Сделано</span>' : '<span class="badge half">Минимум сделан</span>';
 }
 // Кнопки тренировки дня: в дни кардио главное - записать свою ходьбу (дорожка, степпер), таймер вторым.
-function planButtons(p, day){
-  const l = workoutLevel(day), full = l === 'full';
-  if (p.kind === 'walk') return `<div class="btns"><button class="btn" data-act="actAdd">Записать кардио</button><button class="btn ghost" data-act="startWorkout">Таймер</button></div>`;
-  return `<div class="btns"><button class="btn" data-act="startWorkout">${full && day.workout && day.workout.level === 'full' ? 'Повторить' : 'Начать'}</button>${full ? '' : '<button class="btn ghost" data-act="startMorning">Минимум: 5 минут</button>'}</div>${l ? '' : '<button class="link" data-act="markDone" style="align-self:flex-start">Сделано без таймера</button>'}`;
+// Внизу карточки - блок «Другие варианты» с отдельными кнопками: отметить без таймера, записать свою тренировку.
+function planButtons(p, day, own){
+  const l = workoutLevel(day), full = l === 'full', walk = p.kind === 'walk';
+  const main = walk
+    ? `<div class="btns"><button class="btn" data-act="actAdd">Записать кардио</button><button class="btn ghost" data-act="startWorkout">Таймер</button></div>`
+    : `<div class="btns"><button class="btn" data-act="startWorkout">${full && day.workout && day.workout.level === 'full' ? 'Повторить' : 'Начать'}</button>${full ? '' : '<button class="btn ghost" data-act="startMorning">Минимум: 5 минут</button>'}</div>`;
+  const alt = [];
+  if (!l) alt.push(`<button class="alt-btn" data-act="markDone">${aIcon('app')}<span>Сделано без таймера<small>просто отметить</small></span></button>`);
+  if (own && !walk) alt.push(`<button class="alt-btn" data-act="actAdd">${aIcon('gym')}<span>Своя тренировка<small>зал, дорожка, степпер</small></span></button>`);
+  return main + (alt.length ? `<div class="wk-alt"><div class="wk-alt-h">Другие варианты</div><div class="wk-alt-row">${alt.join('')}</div></div>` : '');
 }
 function nextWeighDate(d){
   const nd = TEST_DAYS.find(x => x >= Math.max(1, d));
@@ -1116,8 +1128,7 @@ function viewToday(){
     const p = dayPlan(d), sess = buildSession(d);
     wcard = `<section class="card wk"><div class="row"><h3 style="margin:0">Тренировка дня</h3>${workoutBadge(day)}</div>
       <div><div class="wk-title">${esc(p.title)}</div><div class="muted">${esc(p.sub)} · около ${sessionMinutes(sess)} мин</div></div>
-      ${planButtons(p, day)}
-      <button class="link" data-act="actAdd" style="align-self:flex-start">Своя тренировка: зал, дорожка, степпер</button></section>`;
+      ${planButtons(p, day, true)}</section>`;
   }
   const meals = MEALS.map(([k, n]) => { const kc = (day && day.entries || []).filter(e => e.meal === k).reduce((a, e) => a + e.k * e.g / 100, 0); return `<div class="mrow"><button style="text-align:left;flex:1" data-act="openMeal" data-meal="${k}"><div class="nm">${n}</div><div class="kk">${kc ? fmtK(kc) + ' ккал' : 'пусто'}</div></button><button class="plus" data-act="add" data-meal="${k}" aria-label="Добавить в «${n}»">+</button></div>`; }).join('');
   const water = day && day.water || 0, mv = moveMin(day, d), pm = planMinutes(d);
