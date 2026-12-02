@@ -15,6 +15,23 @@
 <meta name="theme-color" content="#EDF2EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#060B08" media="(prefers-color-scheme: dark)">
 <script>try{var t=localStorage.getItem('sto-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<script>
+// Если приложение не смогло открыться, вместо вечной загрузки показать причину и кнопку «Открыть ещё раз».
+(function(){
+  var last = '';
+  window.__stoFail = function(msg, now){
+    last = String(msg || 'неизвестная ошибка').slice(0, 300);
+    if (!now) return;
+    try {
+      var v = document.getElementById('view'); if (!v || !v.querySelector('.loading')) return;
+      v.innerHTML = '<div class="card" style="display:flex;flex-direction:column;gap:12px"><b>Приложение не открылось</b><p class="small muted">Если повторится, пришли этот текст: ' + last.replace(/[&<>]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }) + '</p><button class="btn" onclick="location.reload()">Открыть ещё раз</button></div>';
+    } catch(e){}
+  };
+  window.addEventListener('error', function(e){ if (e && e.message) window.__stoFail(e.message + (e.lineno ? ' (строка ' + e.lineno + ')' : ''), true); });
+  window.addEventListener('unhandledrejection', function(e){ var r = e && e.reason; window.__stoFail(r && (r.message || r)); });
+  setTimeout(function(){ window.__stoFail((last ? last + '. ' : '') + 'Не открылось за 25 секунд', true); }, 25000);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700&display=swap">
@@ -895,15 +912,25 @@ async function initBackend(){
   if (!(window.supabase && window.supabase.createClient)){ S.syncNote = 'Не загрузилась библиотека входа. Проверь интернет и открой приложение ещё раз.'; if (S.localUid) S.uid = S.localUid; return; }
   SB = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true, storageKey:'sto-dney-auth'}});
   SB.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY'){ S.recovery = true; scheduleRender(); } });
-  let session = null;
-  try { const r = await SB.auth.getSession(); session = r && r.data && r.data.session; } catch(e){}
-  if (session) await onSignedIn(session.user);
-  else if (S.localUid && navigator.onLine === false){ S.uid = S.localUid; setSync('offline'); }
+  // Запуск не ждёт облако: если на телефоне уже есть записи этого аккаунта, приложение открывается сразу,
+  // а облако догоняет в фоне. Медленная сеть или зависший вход больше не оставляют пустой экран.
+  let session = null, slow = false;
+  const sp = SB.auth.getSession();
+  try { const r = await withTimeout(sp, 6000); session = r && r.data && r.data.session; } catch(e){ slow = !!(e && e.message === 'timeout'); }
+  const hasLocal = !!(S.localUid && DATA.meta.profile);
+  if (session){
+    if (hasLocal && S.localUid === session.user.id){ S.uid = session.user.id; S.email = session.user.email || ''; onSignedIn(session.user).then(scheduleRender, () => {}); }
+    else await onSignedIn(session.user);
+  } else if (slow && S.localUid){
+    S.uid = S.localUid; setSync('offline');
+    sp.then(r => { const s = r && r.data && r.data.session; if (s) return onSignedIn(s.user).then(scheduleRender); }).catch(() => {});
+  } else if (S.localUid && navigator.onLine === false){ S.uid = S.localUid; setSync('offline'); }
 }
+function withTimeout(p, ms){ return Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), ms))]); }
 async function onSignedIn(user){
   if (S.localUid && S.localUid !== user.id) clearLocal();
   S.uid = user.id; S.localUid = user.id; S.email = user.email || ''; saveLocal();
-  try { await pullAll(); if (!Object.keys(QUEUE).length) setSync('ok'); } catch(e){ setSync(navigator.onLine === false ? 'offline' : 'error'); }
+  try { await withTimeout(pullAll(), 12000); if (!Object.keys(QUEUE).length) setSync('ok'); } catch(e){ setSync(navigator.onLine === false || (e && e.message === 'timeout') ? 'offline' : 'error'); }
   pushQueue();
 }
 function getDay(date){ return DATA.days[date] ? clone(DATA.days[date]) : {entries:[]}; }
@@ -2359,11 +2386,13 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 /* ---------- boot ---------- */
 (async function boot(){
-  applyTheme(getTheme());
-  await initBackend();
-  S.ready = true; render();
-  if (S.uid) pushBoard();
+  // Офлайн-помощник регистрируется первым: исправления доходят до телефона, даже если что-то ниже сломается.
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+  try { applyTheme(getTheme()); } catch(e){}
+  try { await initBackend(); } catch(e){ if (S.localUid && !S.uid) S.uid = S.localUid; }
+  S.ready = true;
+  try { render(); } catch(e){ if (window.__stoFail) window.__stoFail((e && e.message || e) + ' [render ' + S.tab + ']', true); throw e; }
+  if (S.uid) pushBoard();
   setTimeout(loadRu, 2500); // база магазинов России подгружается в фоне, чтобы поиск и сканер работали сразу
 })();
 window.addEventListener('online', async () => {
