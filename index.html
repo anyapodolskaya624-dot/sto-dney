@@ -201,6 +201,7 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-b
 .it-name{font-family:var(--font-display);font-size:20px;font-weight:700;overflow-wrap:anywhere}
 .per100{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
 .per100 b{color:var(--ink)}
+.doubt{background:var(--sun-soft);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13.5px}
 .warn{background:var(--bad-soft);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13.5px}
 .okmsg{background:var(--good-soft);color:var(--ink);border-radius:12px;padding:10px 12px;font-size:13.5px}
 .amt{display:flex;align-items:center;gap:10px}
@@ -1036,7 +1037,42 @@ function searchItems(q){
 }
 
 /* ---------- Open Food Facts, online: barcode lookup and name search ---------- */
-const OFF_FIELDS = 'code,product_name,product_name_ru,product_name_nl,product_name_en,generic_name,brands,quantity,serving_quantity,nutriments';
+const OFF_FIELDS = 'code,product_name,product_name_ru,product_name_nl,product_name_en,generic_name,brands,quantity,serving_quantity,nutriments,last_modified_t,image_nutrition_url,states_tags,data_quality_errors_tags,data_quality_warnings_tags';
+const OFF_Q_FIELDS = 'code,last_modified_t,image_nutrition_url,states_tags,data_quality_errors_tags,data_quality_warnings_tags';
+// Signs that an Open Food Facts entry may not match the package: no label photo, stale, incomplete, or flagged by OFF itself.
+function offDoubts(p){
+  const out = [], arr = v => Array.isArray(v) ? v : [];
+  if (!p.image_nutrition_url) out.push('нет фото таблицы с упаковки');
+  const t = Number(p.last_modified_t);
+  if (t > 0 && Date.now() / 1000 - t > 4 * 365 * 86400) out.push('данные не обновлялись с ' + new Date(t * 1000).getFullYear() + ' года');
+  if (arr(p.states_tags).includes('en:nutrition-facts-to-be-completed')) out.push('пищевая ценность заполнена не полностью');
+  const errs = arr(p.data_quality_errors_tags).filter(x => /nutri|energy/.test(x));
+  const warns = arr(p.data_quality_warnings_tags).filter(x => /energy|fat|protein|carbohydrate/.test(x) && !/salt|sodium/.test(x));
+  if (errs.length || warns.length) out.push('сама база отмечает странные цифры');
+  return {doubts:out, year:t > 0 ? new Date(t * 1000).getFullYear() : null};
+}
+const OFFQ = new Map();
+async function loadQuality(it){
+  const code = String(it.code || '').replace(/\D/g, ''); if (!code) return;
+  if (OFFQ.has(code)){ it.q = OFFQ.get(code); }
+  else {
+    try {
+      const r = await fetch('https://world.openfoodfacts.org/api/v2/product/' + encodeURIComponent(code) + '.json?fields=' + OFF_Q_FIELDS);
+      if (!r.ok) throw new Error('http ' + r.status);
+      const j = await r.json(); if (!(j && j.status === 1 && j.product)) throw new Error('none');
+      it.q = offDoubts(j.product); OFFQ.set(code, it.q);
+    } catch(e){ it.q = {doubts:[], year:null, unknown:true}; }
+  }
+  const box = $('#q-box'); if (box && S.add && S.add.item === it) box.innerHTML = qualityHTML(it);
+}
+function qualityHTML(it){
+  if (it.src === 'fix') return '<p class="small muted">Эти цифры кто-то из вашей команды сверил с упаковкой.</p>';
+  if (it.src !== 'off' || !it.code) return '';
+  if (!it.q) return '<p class="small muted">Проверяю, насколько надёжны данные…</p>';
+  if (it.q.unknown) return '<p class="small muted">Цифры из открытой базы Open Food Facts, их вносят покупатели. Стоит один раз сверить с упаковкой.</p>';
+  if (it.q.doubts.length) return `<div class="doubt"><b>Сомнительные данные:</b> ${esc(it.q.doubts.join(', '))}. Сверь с упаковкой, прежде чем добавлять. Если цифры другие, нажми «Исправить цифры» внизу: исправление увидят и подруги.</div>`;
+  return `<p class="small muted">Цифры из Open Food Facts: есть фото таблицы с упаковки${it.q.year ? ', обновлялись в ' + it.q.year + ' году' : ''}. Если на упаковке другие, нажми «Исправить цифры» внизу.</p>`;
+}
 const OFFS = {cache:new Map(), prod:new Map()};
 function normCode(c){ return String(c || '').replace(/\D/g, '').replace(/^0+/, ''); }
 function parseQty(q){
@@ -1063,7 +1099,7 @@ function offToItem(p){
   if (pq && pq.g > 0 && pq.g <= 3000 && !portions.some(x => x.g === pq.g)) portions.push({n:'упаковка', g:pq.g});
   const code = String(p.code || '');
   const r1 = v => Math.round((num(v) || 0) * 10) / 10;
-  return {key:'o' + code, code, name:nm.slice(0, 120), brand:br.slice(0, 60), unit:pq && pq.ml ? 'ml' : 'g', kcal:Math.round(kcal * 10) / 10, p:r1(n.proteins_100g), f:r1(n.fat_100g), c:r1(n.carbohydrates_100g), portions, qty, src:'off'};
+  return {q:offDoubts(p), key:'o' + code, code, name:nm.slice(0, 120), brand:br.slice(0, 60), unit:pq && pq.ml ? 'ml' : 'g', kcal:Math.round(kcal * 10) / 10, p:r1(n.proteins_100g), f:r1(n.fat_100g), c:r1(n.carbohydrates_100g), portions, qty, src:'off'};
 }
 async function offLookup(code){
   const digits = String(code).replace(/\D/g, ''), nc = normCode(digits);
@@ -1261,7 +1297,7 @@ function addSearchHTML(){
 }
 function resRow(it, i){
   const u = it.unit === 'ml' ? 'мл' : 'г';
-  return `<button class="res" data-act="pick" data-i="${i}"><div class="rn">${esc(it.name)}${srcLabel(it)}<div class="rm">${it.brand ? esc(it.brand) + ' · ' : ''}Б ${fmtM(it.p)} Ж ${fmtM(it.f)} У ${fmtM(it.c)} на 100 ${u}</div></div><div class="rk">${fmtK(it.kcal)} ккал<br>${it.lastG ? 'было ' + fmtM(it.lastG) + ' ' + u : ''}</div></button>`;
+  return `<button class="res" data-act="pick" data-i="${i}"><div class="rn">${esc(it.name)}${srcLabel(it)}${it.q && it.q.doubts && it.q.doubts.length ? '<span class="src ai">проверь</span>' : ''}<div class="rm">${it.brand ? esc(it.brand) + ' · ' : ''}Б ${fmtM(it.p)} Ж ${fmtM(it.f)} У ${fmtM(it.c)} на 100 ${u}</div></div><div class="rk">${fmtK(it.kcal)} ккал<br>${it.lastG ? 'было ' + fmtM(it.lastG) + ' ' + u : ''}</div></button>`;
 }
 function resultsHTML(){
   const A = S.add, q = A.q.trim();
@@ -1304,7 +1340,7 @@ function addItemHTML(){
   <div><h2 class="it-name">${esc(it.name)}${srcLabel(it)}</h2>${it.brand || it.qty ? `<div class="muted">${esc([it.brand, it.qty].filter(Boolean).join(' · '))}</div>` : ''}</div>
   <div class="per100">На 100 ${u}: <b>${fmtK(it.kcal)} ккал</b> · Б ${fmtM(it.p)} · Ж ${fmtM(it.f)} · У ${fmtM(it.c)}</div>
   ${it.src === 'ai' ? '<div class="warn">Это примерная оценка. Если есть упаковка, лучше отсканировать штрихкод.</div>' : ''}
-  ${it.src === 'off' ? '<p class="small muted">Цифры из открытой базы Open Food Facts, их вносят покупатели, и рецепт мог поменяться. Если на упаковке другие, нажми «Исправить цифры» внизу: исправленные цифры увидишь и ты, и подруги.</p>' : ''}
+  <div id="q-box">${qualityHTML(it)}</div>
   ${!chk.ok ? `<div class="warn">Цифры не сходятся: по белкам, жирам и углеводам выходит около ${chk.calc} ккал. Так бывает из-за клетчатки, сахарозаменителей или алкоголя, но может быть и ошибка в базе. <button class="link" data-act="editItem">Сверить с упаковкой</button></div>` : ''}
   <div><label class="f" for="amt">Сколько, ${u}</label><div class="amt"><input id="amt" inputmode="decimal" value="${esc(fmt1(A.g))}" data-inp="amt"><span>${u}</span></div></div>
   <div class="chips">${chips.map(c => `<button class="chip" data-act="portion" data-g="${c.g}">${esc(c.n)}${c.n.indexOf(String(c.g)) === -1 ? ' · ' + fmtM(c.g) + ' ' + u : ''}</button>`).join('')}</div>
@@ -1315,7 +1351,7 @@ function addItemHTML(){
 }
 const MEALS = [['b','Завтрак'],['l','Обед'],['d','Ужин'],['s','Перекусы']];
 const MEAL_NAME = {b:'Завтрак', l:'Обед', d:'Ужин', s:'Перекусы'};
-function pickItem(it){ const A = S.add; A.item = it; A.g = it.lastG || (it.portions && it.portions[0] ? it.portions[0].g : 100); A.view = 'item'; renderAdd(); }
+function pickItem(it){ const A = S.add; A.item = it; if (it.src === 'off' && it.code && !it.q) setTimeout(() => loadQuality(it), 0); A.g = it.lastG || (it.portions && it.portions[0] ? it.portions[0].g : 100); A.view = 'item'; renderAdd(); }
 function notFoundHTML(){
   const A = S.add;
   const why = A.nf === 'error' ? 'Не удалось связаться с базой продуктов. Проверь интернет и попробуй ещё раз.' : A.nf === 'nodata' ? 'Продукт есть в Open Food Facts, но без пищевой ценности.' : 'Такого штрихкода пока нет в Open Food Facts.';
