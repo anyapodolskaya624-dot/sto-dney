@@ -798,12 +798,14 @@ function calc(p, w){
   const pct = {soft:0.15, normal:0.20, fast:0.25}[p.pace || 'normal'];
   const floor = p.sex === 'm' ? 1500 : 1200;
   const raw = tdee * (1 - pct);
-  const kcal = Math.round(Math.max(floor, raw) / 10) * 10;
+  const formula = Math.round(Math.max(floor, raw) / 10) * 10;
+  const own = p.customKcal > 0;
+  const kcal = own ? Math.round(p.customKcal) : formula;
   const ref = (p.goal && p.goal < w) ? p.goal : w;
   const prot = Math.round(1.6 * ref / 5) * 5;
   const fat = Math.round(kcal * 0.30 / 9);
   const carb = Math.max(0, Math.round((kcal - prot * 4 - fat * 9) / 4));
-  return {bmr:Math.round(bmr), tdee:Math.round(tdee), kcal, prot, fat, carb, pct:Math.round(pct * 100), floorHit:raw < floor, water:Math.max(6, Math.round(w * 30 / 250)), weekly:(tdee - kcal) * 7 / 7700, w};
+  return {bmr:Math.round(bmr), tdee:Math.round(tdee), kcal, formula, own, floor, prot, fat, carb, pct:Math.round(pct * 100), floorHit:!own && raw < floor, water:Math.max(6, Math.round(w * 30 / 250)), weekly:(tdee - kcal) * 7 / 7700, w};
 }
 function weightSeries(){ return Object.keys(DATA.days).sort().filter(k => DATA.days[k] && DATA.days[k].weight > 0).map(k => ({date:k, kg:DATA.days[k].weight})); }
 function avgAround(series, endDate){ const from = addDays(endDate, -6); const r = series.filter(x => x.date >= from && x.date <= endDate); return r.length ? r.reduce((a, b) => a + b.kg, 0) / r.length : null; }
@@ -873,6 +875,8 @@ function profileForm(p){
         <option value="fast"${sel('fast', p.pace)}>Быстрый: минус 25%</option>
       </select></div>
     <div class="full"><label class="f" for="pr-start">Первый день челленджа</label><input id="pr-start" type="date" value="${esc(p.start || todayIso())}" data-inp="pr"></div>
+    <label class="full chk" for="pr-own"><input type="checkbox" id="pr-own" data-inp="pr"${p.customKcal ? ' checked' : ''}><span>Ввести свою норму калорий</span></label>
+    <div class="full" id="pr-own-box"${p.customKcal ? '' : ' hidden'}><label class="f" for="pr-kcal">Своя норма, ккал в день</label><input id="pr-kcal" inputmode="numeric" value="${esc(p.customKcal || '')}" placeholder="например, 1800" data-inp="pr"></div>
   </div>
   <div class="preview" id="pr-preview"></div>
   <div id="pr-err"></div>
@@ -887,14 +891,20 @@ function readProfile(){
   if (!(p.height >= 120 && p.height <= 220)) errs.push('рост от 120 до 220 см');
   if (!(p.weight >= 35 && p.weight <= 300)) errs.push('вес от 35 до 300 кг');
   if (isNaN(p.goal)) p.goal = null; else if (p.goal >= p.weight || p.goal < 35) errs.push('цель должна быть меньше текущего веса');
+  p.customKcal = null;
+  if (g('pr-own') && g('pr-own').checked){ const ck = num(g('pr-kcal').value); if (ck >= 800 && ck <= 5000) p.customKcal = Math.round(ck); else errs.push('своя норма - от 800 до 5000 ккал'); }
   return {p, errs};
 }
 function updatePreview(){
   const box = $('#pr-preview'); if (!box) return;
+  const ob = $('#pr-own-box'), oc = $('#pr-own'); if (ob && oc) ob.hidden = !oc.checked;
   const {p, errs} = readProfile();
   if (errs.length){ box.innerHTML = '<span class="muted">Заполни поля - здесь появится твоя норма калорий и белка.</span>'; return; }
   const t = calc(p, p.weight);
-  box.innerHTML = `Норма: <b>${t.kcal} ккал</b> в день, белок <b>${t.prot} г</b>.<br><span class="muted small">Обмен в покое ${t.bmr} ккал, расход с активностью около ${t.tdee} ккал. Ожидаемо минус ${fmt1(t.weekly)} кг в неделю${p.goal ? ', до цели ' + fmt1(p.weight - p.goal) + ' кг' : ''}.${t.floorHit ? ' Норма поднята до безопасного минимума.' : ''}</span>`;
+  const pace = t.weekly > 0.02 ? `Ожидаемо минус ${fmt1(t.weekly)} кг в неделю${p.goal ? ', до цели ' + fmt1(p.weight - p.goal) + ' кг' : ''}.` : 'При такой норме вес, скорее всего, снижаться не будет: она не меньше расхода.';
+  box.innerHTML = t.own
+    ? `Норма: <b>${t.kcal} ккал</b> в день (своя), белок <b>${t.prot} г</b>.<br><span class="muted small">По формуле вышло бы ${t.formula} ккал: обмен в покое ${t.bmr} ккал, расход с активностью около ${t.tdee} ккал. ${pace}${t.kcal < t.floor ? ' Ниже ' + t.floor + ' ккал без врача лучше не опускаться.' : ''}</span>`
+    : `Норма: <b>${t.kcal} ккал</b> в день, белок <b>${t.prot} г</b>.<br><span class="muted small">Обмен в покое ${t.bmr} ккал, расход с активностью около ${t.tdee} ккал. ${pace}${t.floorHit ? ' Норма поднята до безопасного минимума.' : ''}</span>`;
 }
 function viewOnboarding(){
   return `<section class="intro stack">
@@ -1491,7 +1501,7 @@ function viewPlan(){
   <p>Бывают дни, когда сил нет. Тогда минимум - 5 минут утреннего старта и записанная еда. Такой день засчитывается. Главное правило челленджа: <b>не пропускать два дня подряд</b>.</p>
   <h2>Питание</h2>
   <ul>
-    <li><b>Норма ${t.kcal} ккал.</b> Обмен в покое по формуле Миффлина - Сан Жеора: ${t.bmr} ккал. С учётом активности (${act}) тело тратит около ${t.tdee} ккал в день. Минус ${t.pct}% - получается норма.${t.floorHit ? ' Расчёт вышел ниже безопасного минимума, поэтому норма поднята до него.' : ''} Норма пересчитывается сама, когда снижается средний вес.</li>
+    ${t.own ? `<li><b>Норма ${t.kcal} ккал - своя</b>, задана в профиле. По формуле Миффлина - Сан Жеора вышло бы ${t.formula} ккал: обмен в покое ${t.bmr} ккал, с учётом активности (${act}) расход около ${t.tdee} ккал. Своя норма сама не пересчитывается, её можно поменять в профиле.</li>` : `<li><b>Норма ${t.kcal} ккал.</b> Обмен в покое по формуле Миффлина - Сан Жеора: ${t.bmr} ккал. С учётом активности (${act}) тело тратит около ${t.tdee} ккал в день. Минус ${t.pct}% - получается норма.${t.floorHit ? ' Расчёт вышел ниже безопасного минимума, поэтому норма поднята до него.' : ''} Норма пересчитывается сама, когда снижается средний вес.</li>`}
     <li><b>Белок ${t.prot} г</b> - 1,6 г на килограмм ${p.goal ? 'целевого' : 'текущего'} веса. Белок сохраняет мышцы, пока уходит жир, и дольше держит сытость.</li>
     <li>Жиры ${t.fat} г и углеводы ${t.carb} г - ориентиры. Главное - калории и белок.</li>
     <li>Ничего не запрещено: сладкое, хлеб и вино можно, если они вписываются в норму.</li>
@@ -1501,7 +1511,7 @@ function viewPlan(){
   </ul>
   <h2>Вес</h2>
   <p>Взвешиваться каждое утро после туалета, до еды и воды. Вес скачет на 0,5-1,5 кг из-за воды и соли, поэтому смотрим на среднее за 7 дней, а не на одно число.</p>
-  <p>Чего ждать: при этой норме около <b>${fmt1(t.weekly)} кг в неделю</b>, за 100 дней примерно <b>${fmt1(total)} кг</b>. В первую неделю уйдёт ещё немного воды, это нормально. Через 3 недели вкладка «Прогресс» сравнит записанную еду и средний вес и покажет фактический расход.</p>
+  <p>Чего ждать: ${t.weekly > 0.02 ? `при этой норме около <b>${fmt1(t.weekly)} кг в неделю</b>, за 100 дней примерно <b>${fmt1(total)} кг</b>.` : 'при этой норме вес, скорее всего, будет держаться на месте: она не меньше расхода.'} В первую неделю уйдёт ещё немного воды, это нормально. Через 3 недели вкладка «Прогресс» сравнит записанную еду и средний вес и покажет фактический расход.</p>
   <h2>Как считается еда</h2>
   <p>Калории и БЖУ хранятся на 100 г, итог считается от граммов без округлений. Магазинные продукты по штрихкоду и из поиска приходят из Open Food Facts - открытой базы с миллионами товаров, в том числе из Нидерландов и России. У каждого такого продукта проверяется, сходятся ли калории с белками, жирами и углеводами. Если не сходятся, приложение предупредит и предложит сверить с упаковкой. Исправленный продукт сохраняется как твой и дальше находится по штрихкоду.</p>
   <h2>Когда остановиться</h2>
