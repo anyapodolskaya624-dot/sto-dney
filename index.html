@@ -985,7 +985,8 @@ function scheduleRender(){
 document.addEventListener('focusout', () => { if (S.renderPending) setTimeout(() => { if (S.renderPending && !editingInView()){ S.renderPending = false; render(); } }, 60); });
 
 const TITLES = {today:'Сегодня', food:'Дневник питания', sport:'Тренировки', progress:'Прогресс', team:'Команда', plan:'План на 100 дней'};
-function render(){
+function render(){ renderView(); pushWidget(); }
+function renderView(){
   const view = $('#view');
   if (!S.ready) return;
   updateSyncNote();
@@ -2103,6 +2104,7 @@ function openSettings(){
   const th = getTheme();
   openSheet(`<div class="sh-head"><h2>Профиль и нормы</h2><button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div>
   <div><h3 class="eyebrow" style="margin:0 0 8px">Тема</h3><div class="chips" role="group" aria-label="Тема">${[['auto','Как в телефоне'],['light','Светлая'],['dark','Тёмная']].map(([k, n]) => `<button class="chip" data-act="setTheme" data-th="${k}" aria-pressed="${th === k}">${n}</button>`).join('')}</div></div>
+  ${widgetBlock()}
   ${profileForm(S.profile)}
   ${SB ? `<h3 class="eyebrow" style="margin-top:6px">Команда</h3>${teamForm(t)}` : ''}
   <button class="btn ghost" data-act="openPlan">Как устроен челлендж</button>
@@ -2112,8 +2114,45 @@ function openSettings(){
   updatePreview();
 }
 
+/* ---------- виджет на главном экране (только в приложении для Android) ---------- */
+// Приложение для Android даёт странице мост StoDneyAndroid. В версии 1.0 виджета нет,
+// поэтому проверяем, что нужные функции есть. В браузере всё это молча пропускается.
+function widgetBridge(){ const A = window.StoDneyAndroid; return A && typeof A.widget === 'function' ? A : null; }
+let widgetLast = null;
+// Передать виджету цифры за сегодня: съедено и нормы. Пустая строка - стереть (вышли из аккаунта, нет профиля).
+function pushWidget(){
+  const A = widgetBridge(); if (!A) return;
+  let out = '';
+  try {
+    const p = DATA.meta && DATA.meta.profile;
+    if (p && !(SB && !S.uid) && !S.recovery){
+      if (!S.profile) S.profile = p;
+      const t = calc(p, currentWeight()), date = todayIso(), m = dayMacros(DATA.days[date]), r = Math.round;
+      out = JSON.stringify({date, k:r(m.k), p:r(m.p), f:r(m.f), c:r(m.c), tk:r(t.kcal), tp:r(t.prot), tf:r(t.fat), tc:r(t.carb)});
+    }
+  } catch(e){ return; }
+  if (out === widgetLast) return;
+  widgetLast = out;
+  try { A.widget(out); } catch(e){}
+}
+function widgetBlock(){
+  const A = widgetBridge(); if (!A) return '';
+  let can = false, n = 0;
+  try { can = !!A.canPinWidget(); n = A.widgetCount() | 0; } catch(e){}
+  const hand = 'подержи палец на пустом месте экрана, выбери «Виджеты» и найди «Сто дней».';
+  return `<div><h3 class="eyebrow" style="margin:0 0 8px">Виджет на экране телефона</h3>
+    <p class="small muted" style="margin:0 0 10px">Калории, белки, жиры и углеводы за сегодня прямо на главном экране. Цифры обновляются, когда ты записываешь еду в этом приложении.${n ? ' Виджет уже стоит на экране.' : ''}</p>
+    ${can ? `<button class="btn ghost" data-act="pinWidget">${n ? 'Поставить ещё один виджет' : 'Поставить виджет на экран'}</button>` : ''}
+    <p class="small muted" style="margin:8px 0 0">${can ? 'Или вручную: ' + hand : 'Как поставить: ' + hand}</p></div>`;
+}
+
 /* ---------- actions ---------- */
 const ACT = {}, CHG = {}, INP = {};
+ACT.pinWidget = () => {
+  const A = widgetBridge(); let ok = false;
+  try { ok = !!(A && A.pinWidget()); } catch(e){}
+  toast(ok ? 'Телефон спросит, куда поставить виджет' : 'Не получилось. Подержи палец на пустом месте экрана и выбери «Виджеты»');
+};
 ACT.tab = el => { if ($('#sheet')) closeSheet(); S.tab = el.dataset.tab; if (S.tab === 'food') S.foodDate = S.foodDate || todayIso(); render(); window.scrollTo(0, 0); if (S.tab === 'team') pushBoard().then(loadBoard); };
 ACT.settings = () => openSettings();
 ACT.scrim = (el, e) => { if (e.target === el) closeSheet(); };
@@ -2393,7 +2432,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => { const el = e.target.closest('[data-chg]'); if (el && CHG[el.dataset.chg]) CHG[el.dataset.chg](el, e); if (e.target.closest('[data-inp="pr"]')) updatePreview(); });
 document.addEventListener('input', e => { const el = e.target.closest('[data-inp]'); if (el && INP[el.dataset.inp]) INP[el.dataset.inp](el, e); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (SC){ closeScanner(); } else if (P && !P.done){ ACT.plAsk(); } else if ($('#sheet')) closeSheet(); } if (e.key === 'Enter' && e.target.matches && e.target.matches('.ck input')) e.target.blur(); });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ if (P && !P.done) wake(true); if (!P && !$('#sheet') && S.ready) render(); if (SB && S.uid) pullAll().then(() => { pushQueue(); if (S.tab === 'team') loadBoard(); }).catch(() => {}); } else { pushQueue(); clearTimeout(boardT); pushBoard(); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible'){ if (S.ready) pushWidget(); if (P && !P.done) wake(true); if (!P && !$('#sheet') && S.ready) render(); if (SB && S.uid) pullAll().then(() => { pushQueue(); if (S.tab === 'team') loadBoard(); }).catch(() => {}); } else { pushQueue(); clearTimeout(boardT); pushBoard(); } });
 
 /* ---------- boot ---------- */
 (async function boot(){
