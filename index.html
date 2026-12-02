@@ -1260,6 +1260,7 @@ function addItemHTML(){
   <div><h2 class="it-name">${esc(it.name)}${srcLabel(it)}</h2>${it.brand || it.qty ? `<div class="muted">${esc([it.brand, it.qty].filter(Boolean).join(' · '))}</div>` : ''}</div>
   <div class="per100">На 100 ${u}: <b>${fmtK(it.kcal)} ккал</b> · Б ${fmtM(it.p)} · Ж ${fmtM(it.f)} · У ${fmtM(it.c)}</div>
   ${it.src === 'ai' ? '<div class="warn">Это примерная оценка. Если есть упаковка, лучше отсканировать штрихкод.</div>' : ''}
+  ${it.src === 'off' ? '<p class="small muted">Цифры из открытой базы Open Food Facts, их вносят покупатели, и рецепт мог поменяться. Если на упаковке другие, нажми «Исправить цифры» внизу: дальше этот продукт будет находиться с твоими цифрами.</p>' : ''}
   ${!chk.ok ? `<div class="warn">Цифры не сходятся: по белкам, жирам и углеводам выходит около ${chk.calc} ккал. Так бывает из-за клетчатки, сахарозаменителей или алкоголя, но может быть и ошибка в базе. <button class="link" data-act="editItem">Сверить с упаковкой</button></div>` : ''}
   <div><label class="f" for="amt">Сколько, ${u}</label><div class="amt"><input id="amt" inputmode="decimal" value="${esc(fmt1(A.g))}" data-inp="amt"><span>${u}</span></div></div>
   <div class="chips">${chips.map(c => `<button class="chip" data-act="portion" data-g="${c.g}">${esc(c.n)}${c.n.indexOf(String(c.g)) === -1 ? ' · ' + fmtM(c.g) + ' ' + u : ''}</button>`).join('')}</div>
