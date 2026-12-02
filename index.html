@@ -1864,7 +1864,7 @@ function viewTeam(){
       ${S.boardErr || S.boardPushErr ? `<div class="warn" style="margin-top:10px">${esc(S.boardErr || S.boardPushErr)}</div>` : ''}
       <div style="margin-top:8px">${list}</div>
       ${rows.length < 2 ? '<p class="small muted" style="margin-top:8px">Пока в команде только ты. Отправь подругам приглашение ниже. Если подруга уже ввела код, а её здесь нет, пусть закроет приложение и откроет заново, а потом проверит код в «Профиле»: в коде важны цифры.</p>' : ''}</section>
-    <section class="card stack"><h3 style="margin:0">Пригласить подруг</h3><p>Отправь ссылку на приложение и код команды. Его вписывают при регистрации или потом в «Профиле». Главное в коде - цифры, буквы и дефис можно не набирать.</p><div class="code">${esc(t.code)}</div>
+    <section class="card stack"><h3 style="margin:0">Пригласить фитоняшку</h3><p>Отправь ссылку на приложение и код команды. Его вписывают при регистрации или потом в «Профиле». Главное в коде - цифры, буквы и дефис можно не набирать.</p><div class="code">${esc(t.code)}</div>
       <button class="btn" data-act="teamInvite">Скопировать приглашение</button><div id="inv"></div></section>
     ${mine}${badges}${rules}</div>`;
 }
