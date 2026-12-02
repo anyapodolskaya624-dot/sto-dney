@@ -1,0 +1,16 @@
+{
+  "name": "Сто дней",
+  "short_name": "Сто дней",
+  "description": "Челлендж на 100 дней: питание, тренировки и соревнование с подругами.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EDF1EF",
+  "theme_color": "#2C4BD6",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
