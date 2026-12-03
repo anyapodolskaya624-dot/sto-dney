@@ -204,7 +204,7 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-b
 .sh-head h2{font-family:var(--font-display);font-size:19px;font-weight:700}
 .x{width:36px;height:36px;border-radius:50%;background:var(--surface-2);font-size:20px;line-height:1;flex:none}
 .back{font-weight:800;color:var(--accent);padding:6px 0}
-.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:8px}
 .qbtn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;padding:12px 4px;border-radius:16px;background:var(--surface-2);font-size:12px;font-weight:800;text-align:center;line-height:1.2;cursor:pointer;min-width:0}
 .qbtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .res-h{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:800;margin:6px 0 2px}
@@ -235,6 +235,14 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-b
 .dsi input[type=text]{padding:7px 8px;text-align:right}
 .dsi .dn{min-width:0;overflow-wrap:anywhere;font-weight:700}
 .dsi .dm{font-size:12px;color:var(--muted);font-weight:500}
+.rci{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.rci .dn{min-width:0;overflow-wrap:anywhere;font-weight:700}
+.rci .dm{font-size:12px;color:var(--muted);font-weight:500}
+.rci .unit-in input{width:76px;padding:7px 8px}
+.x.sm{width:30px;height:30px;font-size:17px}
+.rsum{background:var(--field);border-radius:14px;padding:12px;display:grid;gap:4px}
+.rc-list{display:grid;gap:2px;margin-top:6px}
+.rc-list .row{font-size:14px}
 
 /* Sport */
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
@@ -425,7 +433,9 @@ const ICON = {
   barcode:'<svg viewBox="0 0 24 24"><path d="M3 7V5a1 1 0 0 1 1-1h2M18 4h2a1 1 0 0 1 1 1v2M21 17v2a1 1 0 0 1-1 1h-2M6 20H4a1 1 0 0 1-1-1v-2"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>',
   camera:'<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
   chat:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>',
-  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'
+  plus:'<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+  pot:'<svg viewBox="0 0 24 24"><path d="M4.5 10h15v5.5a4.5 4.5 0 0 1-4.5 4.5H9a4.5 4.5 0 0 1-4.5-4.5z"/><path d="M2.5 10h19M9.5 6.8c0-1.2 1-1.4 1-2.6M13.5 6.8c0-1.2 1-1.4 1-2.6"/></svg>',
+  link:'<svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>'
 };
 
 /* ---------- reference food base: per 100 g (or 100 ml), carbs as on EU/RU labels ---------- */
@@ -772,16 +782,16 @@ const AICON = {
 };
 const ACTS = [
   {id:'gym', n:'Тренажёрный зал', f:['min','kcal','hr','note']},
-  {id:'treadmill', n:'Беговая дорожка', s:'ходьба', f:['min','kcal','km','incline','hr']},
+  {id:'treadmill', n:'Беговая дорожка', s:'ходьба', f:['min','speed','km','incline','kcal','hr']},
   {id:'stepper', n:'Степпер', f:['min','kcal','steps','hr']},
-  {id:'ellipse', n:'Эллипс', f:['min','kcal','km','hr']},
-  {id:'bike', n:'Велотренажёр', f:['min','kcal','km','hr']},
+  {id:'ellipse', n:'Эллипс', f:['min','speed','km','kcal','hr']},
+  {id:'bike', n:'Велотренажёр', f:['min','speed','km','kcal','hr']},
   {id:'walk_out', n:'Ходьба по улице', f:['steps','min','km','kcal']},
   {id:'home', n:'Дома по видео', f:['min','kcal','hr','note']},
   {id:'yoga', n:'Йога, пилатес', f:['min','kcal','hr','note']},
   {id:'dance', n:'Танцы', f:['min','kcal','hr','note']},
   {id:'pool', n:'Бассейн', f:['min','kcal','hr']},
-  {id:'run', n:'Бег', f:['min','kcal','km','hr']},
+  {id:'run', n:'Бег', f:['min','speed','km','kcal','hr']},
   {id:'other', n:'Другое', f:['name','min','kcal','hr','note']},
   {id:'app', n:'Тренировка из приложения', hidden:true, f:['min','kcal','hr']}
 ];
@@ -789,6 +799,7 @@ const AF = {
   min:{l:'Время, минут', im:'numeric', max:600},
   kcal:{l:'Калории с часов', im:'numeric', max:5000, ph:'необязательно'},
   hr:{l:'Средний пульс', im:'numeric', max:230, ph:'необязательно'},
+  speed:{l:'Скорость, км/ч', im:'decimal', max:40, ph:'необязательно'},
   km:{l:'Расстояние, км', im:'decimal', max:200, ph:'необязательно'},
   incline:{l:'Наклон, %', im:'decimal', max:40, ph:'необязательно'},
   steps:{l:'Шаги', im:'numeric', max:100000, ph:'необязательно'},
@@ -821,6 +832,7 @@ function actDetails(a){
   const o = [];
   if (a.steps > 0) o.push(Math.round(a.steps).toLocaleString('ru-RU') + ' ' + plural(a.steps, 'шаг', 'шага', 'шагов'));
   if (a.km > 0) o.push(fmt1(a.km) + ' км');
+  if (a.speed > 0) o.push(fmt1(a.speed) + ' км/ч');
   if (a.incline > 0) o.push('наклон ' + fmt1(a.incline) + '%');
   if (a.hr > 0) o.push('пульс ' + Math.round(a.hr));
   if (a.kcal > 0) o.push(Math.round(a.kcal) + ' ккал');
@@ -847,7 +859,7 @@ function loadLocal(){
   try { const o = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (o){ COLS.forEach(c => { if (o.data && o.data[c]) DATA[c] = o.data[c]; }); Object.assign(STAMPS, o.stamps || {}); S.lastPull = o.lastPull || null; S.localUid = o.uid || null; } } catch(e){}
   try { QUEUE = JSON.parse(localStorage.getItem(QKEY) || '{}') || {}; } catch(e){ QUEUE = {}; }
 }
-function clearLocal(){ COLS.forEach(c => { DATA[c] = {}; }); Object.keys(STAMPS).forEach(k => { delete STAMPS[k]; }); QUEUE = {}; S.lastPull = null; saveQueue(); saveLocal(); }
+function clearLocal(){ dropDraft(); COLS.forEach(c => { DATA[c] = {}; }); Object.keys(STAMPS).forEach(k => { delete STAMPS[k]; }); QUEUE = {}; S.lastPull = null; saveQueue(); saveLocal(); }
 function syncNoteText(){
   if (S.syncNote) return S.syncNote;
   if (S.sync === 'offline') return 'Нет интернета. Записи сохраняются на этом устройстве и уйдут в облако, когда появится сеть.';
@@ -1001,6 +1013,7 @@ function renderView(){
   $('#top-title').textContent = TITLES[S.tab];
   document.querySelectorAll('.tab').forEach(b => { if (b.dataset.tab === S.tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   view.innerHTML = ({today:viewToday, food:viewFood, sport:viewSport, progress:viewProgress, team:viewTeam, plan:viewPlan})[S.tab]();
+  if (location.hash.indexOf('#r=') !== -1) setTimeout(checkHashRecipe, 0); // открыли ссылку на рецепт
 }
 let toastTimer;
 function toast(msg){ const r = $('#toast-root'); r.innerHTML = '<div class="toast" role="status">' + esc(msg) + '</div>'; clearTimeout(toastTimer); toastTimer = setTimeout(() => { r.innerHTML = ''; }, 2600); }
@@ -1172,7 +1185,7 @@ function checkMacros(x){
   const tol = Math.max(20, x.kcal * 0.15);
   return {calc:Math.round(calc4), ok:Math.abs(x.kcal - calc4) <= tol};
 }
-function fromMy(p){ return {key:'m' + p.id, pid:p.id, name:p.name, brand:p.brand || '', code:p.code || '', unit:p.unit || 'g', kcal:p.kcal, p:p.p, f:p.f, c:p.c, portions:p.portions || [], src:'my', origin:p.src}; }
+function fromMy(p){ return {key:'m' + p.id, pid:p.id, name:p.name, brand:p.brand || '', code:p.code || '', unit:p.unit || 'g', kcal:p.kcal, p:p.p, f:p.f, c:p.c, portions:p.portions || [], src:'my', origin:p.src, rc:p.recipe ? Object.assign({name:p.name}, p.recipe) : null, sig:p.sig || ''}; }
 function recents(){
   const seen = new Map();
   Object.keys(DATA.days).sort().reverse().forEach(date => {
@@ -1186,13 +1199,14 @@ function recents(){
   });
   return Array.from(seen.values());
 }
-function srcLabel(it){ return it.src === 'my' ? '<span class="src my">моё</span>' : it.src === 'fix' ? '<span class="src my">сверено с упаковкой</span>' : it.src === 'off' ? '<span class="src">магазин</span>' : it.src === 'ai' ? '<span class="src ai">оценка</span>' : ''; }
+function srcLabel(it){ return it.src === 'my' ? (it.origin === 'recipe' ? '<span class="src my">мой рецепт</span>' : '<span class="src my">моё</span>') : it.src === 'rcp' ? '<span class="src my">рецепт</span>' : it.src === 'fix' ? '<span class="src my">сверено с упаковкой</span>' : it.src === 'off' ? '<span class="src">магазин</span>' : it.src === 'ai' ? '<span class="src ai">оценка</span>' : ''; }
 function searchItems(q){
   const words = norm(q).split(/\s+/).filter(Boolean);
   const hit = s => { const n = norm(s); return words.every(w => n.includes(w)); };
   const out = [], keys = new Set();
   const push = it => { if (!keys.has(it.key)){ keys.add(it.key); out.push(it); } };
   Object.values(DATA.products).forEach(p => { if (hit(p.name + ' ' + (p.brand || '') + ' ' + (p.code || ''))) push(fromMy(p)); });
+  if (RCPS.list){ const sigs = new Set(Object.values(DATA.products).map(p => p.sig).filter(Boolean)); RCPS.list.forEach(it => { if (!DATA.products[it.rid] && !sigs.has(it.sig) && words.every(w => it._n.includes(w))) push(it); }); }
   if (FIX.list){ const mineCodes = new Set(Object.values(DATA.products).map(p => normCode(p.code)).filter(Boolean)); FIX.list.forEach(it => { if (!mineCodes.has(it.code) && words.every(w => it._n.includes(w))) push(it); }); }
   recents().forEach(it => { if (hit(it.name + ' ' + (it.brand || ''))) push(it); });
   const first = words[0] || '';
@@ -1436,7 +1450,7 @@ function closeSheet(){ $('#sheet-root').innerHTML = ''; document.body.style.over
 function setSheet(html){ const s = $('#sheet'); if (s){ s.innerHTML = html; s.scrollTop = 0; } else openSheet(html); }
 function defaultMeal(){ const h = new Date().getHours(); return h < 11 ? 'b' : h < 16 ? 'l' : h < 18 ? 's' : h < 22 ? 'd' : 's'; }
 function mealChips(cur){ return `<div class="chips" role="group" aria-label="Приём пищи">${MEALS.map(([k, n]) => `<button class="chip" data-act="setMeal" data-meal="${k}" aria-pressed="${k === cur}">${n}</button>`).join('')}</div>`; }
-function openAdd(meal, date){ S.add = {meal:meal || defaultMeal(), date:date || todayIso(), q:'', view:'search', list:[]}; openSheet(''); renderAdd(); loadFixes(); }
+function openAdd(meal, date){ S.add = {meal:meal || defaultMeal(), date:date || todayIso(), q:'', view:'search', list:[]}; openSheet(''); renderAdd(); loadFixes(); loadRecipes(); }
 function renderAdd(){
   const A = S.add; if (!A) return;
   if (A.view === 'search') setSheet(addSearchHTML());
@@ -1445,17 +1459,20 @@ function renderAdd(){
   else if (A.view === 'busy') setSheet(`<div class="sh-head"><h2>${esc(A.busyTitle || 'Секунду')}</h2><button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div><div class="busy"><span class="spin"></span>${esc(A.busyText || '')}</div>`);
   else if (A.view === 'notfound') setSheet(notFoundHTML());
   else if (A.view === 'describe') setSheet(describeHTML());
+  else if (A.view === 'recipe') setSheet(recipeHTML());
+  else if (A.view === 'paste') setSheet(pasteHTML());
 }
 function addSearchHTML(){
-  const A = S.add;
-  return `<div class="sh-head"><h2>Добавить</h2><button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div>
-  ${mealChips(A.meal)}
+  const A = S.add, ing = A.mode === 'rcp';
+  return `<div class="sh-head">${ing ? '<button class="back" data-act="rcpBack">‹ К рецепту</button>' : '<h2>Добавить</h2>'}<button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div>
+  ${ing ? `<h2 class="it-name">Ингредиент для «${esc(A.rcp.name || 'рецепта')}»</h2>` : mealChips(A.meal)}
   <input id="q" type="search" placeholder="Продукт, блюдо или цифры штрихкода" value="${esc(A.q)}" data-inp="q" autocomplete="off" enterkeyhint="search" aria-label="Поиск продукта">
   <div class="quick">
     <button class="qbtn" data-act="scan">${ICON.barcode}<span>Сканер</span></button>
-    ${S.sampleImages ? `<label class="qbtn" for="file-label">${ICON.camera}<span>Фото этикетки</span></label>` : ''}
-    ${S.sample ? `<button class="qbtn" data-act="describe">${ICON.chat}<span>Описать словами</span></button>` : ''}
+    ${S.sampleImages && !ing ? `<label class="qbtn" for="file-label">${ICON.camera}<span>Фото этикетки</span></label>` : ''}
+    ${S.sample && !ing ? `<button class="qbtn" data-act="describe">${ICON.chat}<span>Описать словами</span></button>` : ''}
     <button class="qbtn" data-act="newProduct">${ICON.plus}<span>Свой продукт</span></button>
+    ${ing ? '' : `<button class="qbtn" data-act="newRecipe">${ICON.pot}<span>Рецепт</span></button><button class="qbtn" data-act="rcpPaste">${ICON.link}<span>Рецепт по ссылке</span></button>`}
   </div>
   <div id="res">${resultsHTML()}</div>`;
 }
@@ -1467,10 +1484,13 @@ function resultsHTML(){
   const A = S.add, q = A.q.trim();
   if (/^\d{8,14}$/.test(q)) { A.list = []; return `<button class="res" data-act="codeSearch"><div class="rn">Найти по штрихкоду ${esc(q)}</div><div class="rk">›</div></button>`; }
   if (!q){
-    const rec = recents().slice(0, 15), mine = Object.values(DATA.products).sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 15).map(fromMy).filter(p => !rec.some(r => r.pid === p.pid));
-    A.list = rec.concat(mine);
+    const prods = Object.values(DATA.products).sort((a, b) => (b.created || 0) - (a.created || 0)), isR = p => p && p.src === 'recipe';
+    const rcps = prods.filter(isR).slice(0, 20).map(fromMy);
+    const rec = recents().filter(r => !(r.pid && isR(DATA.products[r.pid]))).slice(0, 15);
+    const mine = prods.filter(p => !isR(p)).slice(0, 15).map(fromMy).filter(p => !rec.some(r => r.pid === p.pid));
+    A.list = rec.concat(rcps, mine);
     if (!A.list.length) return '<p class="empty">Начни вводить название или бренд: «гречка», «творог 5», «простоквашино кефир». Для упаковок удобнее штрихкод.</p>';
-    return (rec.length ? '<div class="res-h">Недавние</div>' + rec.map((it, i) => resRow(it, i)).join('') : '') + (mine.length ? '<div class="res-h">Мои продукты</div>' + mine.map((it, i) => resRow(it, i + rec.length)).join('') : '');
+    return (rec.length ? '<div class="res-h">Недавние</div>' + rec.map((it, i) => resRow(it, i)).join('') : '') + (rcps.length ? '<div class="res-h">Мои рецепты</div>' + rcps.map((it, i) => resRow(it, i + rec.length)).join('') : '') + (mine.length ? '<div class="res-h">Мои продукты</div>' + mine.map((it, i) => resRow(it, i + rec.length + rcps.length)).join('') : '');
   }
   A.list = searchItems(q);
   let html = A.list.map((it, i) => resRow(it, i)).join('');
@@ -1498,24 +1518,26 @@ function refreshResults(){ const r = $('#res'); if (r && S.add && S.add.view ===
 function unitL(it){ return it.unit === 'ml' ? 'мл' : 'г'; }
 function sumHTML(it, g){ const m = (num(g) || 0) / 100; return `<div><b>${fmtK(it.kcal * m)}</b><span>ккал</span></div><div><b>${fmtM(it.p * m)}</b><span>белки</span></div><div><b>${fmtM(it.f * m)}</b><span>жиры</span></div><div><b>${fmtM(it.c * m)}</b><span>углеводы</span></div>`; }
 function addItemHTML(){
-  const A = S.add, it = A.item, chk = checkMacros(it), u = unitL(it);
+  const A = S.add, it = A.item, chk = it.rc ? {ok:true, calc:0} : checkMacros(it), u = unitL(it), ing = A.mode === 'rcp';
   const chips = [{n:'100 ' + u, g:100}].concat(it.portions || []).concat(it.lastG && it.lastG !== 100 ? [{n:'как в прошлый раз', g:it.lastG}] : []);
   return `<div class="sh-head"><button class="back" data-act="backSearch">‹ Назад</button><button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div>
   <div><h2 class="it-name">${esc(it.name)}${srcLabel(it)}</h2>${it.brand || it.qty ? `<div class="muted">${esc([it.brand, it.qty].filter(Boolean).join(' · '))}</div>` : ''}</div>
   <div class="per100">На 100 ${u}: <b>${fmtK(it.kcal)} ккал</b> · Б ${fmtM(it.p)} · Ж ${fmtM(it.f)} · У ${fmtM(it.c)}</div>
   ${it.src === 'ai' ? '<div class="warn">Это примерная оценка. Если есть упаковка, лучше отсканировать штрихкод.</div>' : ''}
+  ${it.rc ? rcpInfoHTML(it, ing) : ''}
   <div id="q-box">${qualityHTML(it)}</div>
   ${!chk.ok ? `<div class="warn">Цифры не сходятся: по белкам, жирам и углеводам выходит около ${chk.calc} ккал. Так бывает из-за клетчатки, сахарозаменителей или алкоголя, но может быть и ошибка в базе. <button class="link" data-act="editItem">Сверить с упаковкой</button></div>` : ''}
   <div><label class="f" for="amt">Сколько, ${u}</label><div class="amt"><input id="amt" inputmode="decimal" value="${esc(fmt1(A.g))}" data-inp="amt"><span>${u}</span></div></div>
   <div class="chips">${chips.map(c => `<button class="chip" data-act="portion" data-g="${c.g}">${esc(c.n)}${c.n.indexOf(String(c.g)) === -1 ? ' · ' + fmtM(c.g) + ' ' + u : ''}</button>`).join('')}</div>
   <div class="sum" id="amt-sum">${sumHTML(it, A.g)}</div>
-  ${mealChips(A.meal)}
-  <button class="btn block" data-act="addEntry">Добавить в «${MEAL_NAME[A.meal]}»</button>
-  ${it.src === 'my' ? '<button class="link" data-act="editItem" style="align-self:center">Изменить продукт</button>' : (it.src !== 'ai' && chk.ok ? '<button class="link" data-act="editItem" style="align-self:center">Исправить цифры</button>' : '')}`;
+  ${ing ? '<button class="btn block" data-act="rcpPut">Добавить в рецепт</button>' : `${mealChips(A.meal)}
+  <button class="btn block" data-act="addEntry">Добавить в «${MEAL_NAME[A.meal]}»</button>`}
+  ${it.rc ? (ing ? '' : `<div class="btns" style="justify-content:center;gap:18px">${it.src === 'my' ? '<button class="link" data-act="rcpEdit">Изменить рецепт</button>' : (it.fromLink ? '' : '<button class="link" data-act="rcpKeep">Сохранить себе</button>')}<button class="link" data-act="rcpShare">Поделиться ссылкой</button></div><div id="rc-link"></div>`)
+    : it.src === 'my' ? '<button class="link" data-act="editItem" style="align-self:center">Изменить продукт</button>' : (it.src !== 'ai' && it.src !== 'rcp' && chk.ok ? '<button class="link" data-act="editItem" style="align-self:center">Исправить цифры</button>' : '')}`;
 }
 const MEALS = [['b','Завтрак'],['l','Обед'],['d','Ужин'],['s','Перекусы']];
 const MEAL_NAME = {b:'Завтрак', l:'Обед', d:'Ужин', s:'Перекусы'};
-function pickItem(it){ const A = S.add; A.item = it; if (it.src === 'off' && it.code && !it.q) setTimeout(() => loadQuality(it), 0); A.g = it.lastG || (it.portions && it.portions[0] ? it.portions[0].g : 100); A.view = 'item'; renderAdd(); }
+function pickItem(it){ const A = S.add; A.item = it; if (it.src === 'off' && it.code && !it.q) setTimeout(() => loadQuality(it), 0); if (it.rc && !it.link) recipeLink(it.rc).then(u => { it.link = u; }, () => {}); A.g = it.lastG || (it.portions && it.portions[0] ? it.portions[0].g : 100); A.view = 'item'; renderAdd(); }
 function notFoundHTML(){
   const A = S.add;
   const why = A.nf === 'error' ? 'Не удалось связаться с базой продуктов. Проверь интернет и попробуй ещё раз.' : A.nf === 'nodata' ? 'Продукт есть в Open Food Facts, но без пищевой ценности.' : 'Такого штрихкода пока нет в Open Food Facts.';
@@ -1557,6 +1579,198 @@ function updatePFCheck(){
   box.innerHTML = ch.ok ? `Проверка: по БЖУ выходит ${ch.calc} ккал - сходится.` : `<span style="color:var(--bad)">Проверка: по БЖУ выходит ${ch.calc} ккал, а указано ${fmtK(v.kcal)}. Сверь с упаковкой.</span>`;
 }
 function openForm(pf){ S.add.form = Object.assign({unit:'g'}, pf); S.add.view = 'form'; renderAdd(); updatePFCheck(); }
+
+/* ---------- recipes: own dish from ingredients, recalculated per 100 g of the finished dish ---------- */
+// Рецепт хранится как свой продукт (src 'recipe') с составом: ингредиенты с граммами и цифрами на 100 г,
+// вес готового блюда и число порций. Цифры на 100 г считаются из состава: сумма по ингредиентам / вес готового блюда.
+const RCP_MAX = 40;
+const rnd1 = v => Math.round(v * 10) / 10;
+function rcpTotals(r){
+  const o = {g:0, k:0, p:0, f:0, c:0};
+  (r.items || []).forEach(x => { const m = (x.g || 0) / 100; o.g += x.g || 0; o.k += x.k * m; o.p += x.p * m; o.f += x.f * m; o.c += x.c * m; });
+  o.w = r.total > 0 ? r.total : o.g; // вес готового блюда; не взвешено - вес продуктов
+  const d = o.w > 0 ? 100 / o.w : 0;
+  o.per = {kcal:rnd1(o.k * d), p:rnd1(o.p * d), f:rnd1(o.f * d), c:rnd1(o.c * d)};
+  o.portion = r.serv > 0 && o.w > 0 ? Math.round(o.w / r.serv) : 0;
+  return o;
+}
+// Отпечаток рецепта: одинаковый у одного и того же рецепта на разных телефонах, чтобы не сохранять его дважды.
+function rcpSig(r){
+  const s = JSON.stringify([norm(r.name).trim(), (r.items || []).map(x => [norm(x.name), x.g, x.k, x.p, x.f, x.c]), r.total || 0, r.serv || 0]);
+  let h = 2166136261; for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return (h >>> 0).toString(36);
+}
+// Чужие данные (ссылка, общая база) - только в проверенном виде.
+function cleanRecipe(d){
+  if (!d || typeof d !== 'object') return null;
+  const n = (v, max) => { const x = Number(v); return isFinite(x) && x >= 0 ? Math.min(max, rnd1(x)) : 0; };
+  const name = String(d.name || '').trim().slice(0, 80); if (!name) return null;
+  const items = (Array.isArray(d.items) ? d.items : []).slice(0, RCP_MAX).map(x => x && typeof x === 'object' ? {name:String(x.name || '').trim().slice(0, 120), brand:String(x.brand || '').trim().slice(0, 60), unit:x.unit === 'ml' ? 'ml' : 'g', g:n(x.g, 20000), k:n(x.k, 950), p:n(x.p, 100), f:n(x.f, 100), c:n(x.c, 100)} : null).filter(x => x && x.name && x.g > 0);
+  if (!items.length) return null;
+  return {name, items, total:n(d.total, 100000), serv:Math.round(n(d.serv, 100))};
+}
+function rcpProduct(r, id, created){
+  const t = rcpTotals(r);
+  return {id, name:r.name, brand:'', code:'', unit:'g', kcal:t.per.kcal, p:t.per.p, f:t.per.f, c:t.per.c, portions:t.portion ? [{n:'порция', g:t.portion}] : [], src:'recipe',
+    recipe:{items:r.items.map(x => ({name:x.name, brand:x.brand || '', unit:x.unit === 'ml' ? 'ml' : 'g', g:x.g, k:x.k, p:x.p, f:x.f, c:x.c})), total:r.total > 0 ? r.total : 0, serv:r.serv > 0 ? r.serv : 0},
+    share:!!r.share, sig:rcpSig(r), created};
+}
+// Рецепт не из своих продуктов: из общей базы или по ссылке.
+function rcpItem(r, extra){
+  const t = rcpTotals(r);
+  return Object.assign({key:'r' + ((extra && extra.rid) || rcpSig(r)), name:r.name, brand:'', code:'', unit:'g', kcal:t.per.kcal, p:t.per.p, f:t.per.f, c:t.per.c, portions:t.portion ? [{n:'порция', g:t.portion}] : [], src:'rcp', rc:r, sig:rcpSig(r), _n:norm(r.name)}, extra || {});
+}
+const myRecipeBySig = sig => Object.values(DATA.products).find(p => p.src === 'recipe' && p.sig === sig);
+
+/* recipe editor */
+const DKEY = 'sto-dney-rcp-draft';
+function saveDraft(){ const r = S.add && S.add.rcp; if (!r || r.id) return; try { if (r.items.length || r.name) localStorage.setItem(DKEY, JSON.stringify(r)); else localStorage.removeItem(DKEY); } catch(e){} }
+function loadDraft(){ try { const d = JSON.parse(localStorage.getItem(DKEY) || 'null'); return d && Array.isArray(d.items) ? d : null; } catch(e){ return null; } }
+function dropDraft(){ try { localStorage.removeItem(DKEY); } catch(e){} }
+function openRecipe(r){ S.add.rcp = r; S.add.mode = null; S.add.view = 'recipe'; renderAdd(); }
+function ingLine(x){ const u = x.unit === 'ml' ? 'мл' : 'г'; return x.k > 0 ? fmtK(x.k * (x.g || 0) / 100) + ' ккал · ' + fmtK(x.k) + ' на 100 ' + u : '0 ккал'; }
+function rcpSumHTML(r){
+  if (!r.items.length) return '';
+  const t = rcpTotals(r);
+  let warn = '';
+  if (t.per.kcal > 950) warn = '<div class="warn">Выходит больше 950 ккал на 100 г, так не бывает. Проверь вес готового блюда и граммы.</div>';
+  else if (r.total > 0 && r.total < t.g * 0.4) warn = '<div class="warn">Готовое блюдо весит намного меньше продуктов. Проверь вес: в граммах и без кастрюли.</div>';
+  return `<div class="rsum"><div class="per100">Всё блюдо, ${fmtM(t.w)} г: <b>${fmtK(t.k)} ккал</b> · Б ${fmtM(t.p)} · Ж ${fmtM(t.f)} · У ${fmtM(t.c)}</div>
+    <div class="per100">На 100 г готового: <b>${fmtK(t.per.kcal)} ккал</b> · Б ${fmtM(t.per.p)} · Ж ${fmtM(t.per.f)} · У ${fmtM(t.per.c)}</div>
+    ${t.portion ? `<div class="per100">Порция ${fmtM(t.portion)} г: <b>${fmtK(t.per.kcal * t.portion / 100)} ккал</b></div>` : ''}</div>${warn}`;
+}
+function recipeHTML(){
+  const A = S.add, r = A.rcp, t = rcpTotals(r);
+  const rows = r.items.map((x, i) => `<div class="rci"><div class="dn">${esc(x.name)}${x.brand ? ' <span class="muted">· ' + esc(x.brand) + '</span>' : ''}<div class="dm" id="rk-${i}">${ingLine(x)}</div></div><div class="unit-in"><input type="text" inputmode="decimal" id="rg-${i}" value="${x.g ? fmt1(x.g) : ''}" data-inp="rcpg" data-i="${i}" aria-label="Сколько: ${esc(x.name)}"><span class="muted small">${x.unit === 'ml' ? 'мл' : 'г'}</span></div><button class="x sm" data-act="rcpDel" data-i="${i}" aria-label="Убрать: ${esc(x.name)}">×</button></div>`).join('');
+  const hasWater = r.items.some(x => norm(x.name) === 'вода');
+  return `<div class="sh-head"><button class="back" data-act="rcpExit">‹ Назад</button><button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div>
+  <h2 class="it-name">${r.id ? 'Рецепт' : 'Новый рецепт'}</h2>
+  ${A.draft ? '<div class="okmsg">Это несохранённый рецепт из прошлого раза. <button class="link" data-act="rcpFresh">Начать заново</button></div>' : ''}
+  <div><label class="f" for="rc-name">Название блюда</label><input id="rc-name" value="${esc(r.name || '')}" placeholder="например, куриный суп с вермишелью" maxlength="80" autocomplete="off" data-inp="rcp"></div>
+  <div><div class="row"><h3 style="margin:0">Ингредиенты</h3><span class="small muted">${r.items.length ? 'всего ' + fmtM(t.g) + ' г' : ''}</span></div>
+    ${rows || '<p class="empty">Добавь всё, что кладёшь в блюдо, как в кастрюлю: крупы и макароны сухими, мясо сырым, масло тоже.</p>'}
+    <div class="btns" style="margin-top:8px"><button class="btn ghost" data-act="rcpAddIng">+ Ингредиент</button>${hasWater ? '' : '<button class="btn ghost" data-act="rcpWater">+ Вода</button>'}</div></div>
+  <div class="fgrid">
+    <div><label class="f" for="rc-total">Вес готового блюда, г</label><input id="rc-total" inputmode="decimal" value="${r.total > 0 ? fmt1(r.total) : ''}" placeholder="${t.g ? '≈ ' + fmtM(t.g) : 'необязательно'}" autocomplete="off" data-inp="rcp"></div>
+    <div><label class="f" for="rc-serv">Сколько порций</label><input id="rc-serv" inputmode="numeric" value="${r.serv > 0 ? r.serv : ''}" placeholder="необязательно" autocomplete="off" data-inp="rcp"></div>
+  </div>
+  <p class="small muted">При варке вода выкипает или впитывается. Точнее всего взвесить готовое блюдо: взвесь пустую кастрюлю до готовки, потом с блюдом и вычти. Тогда воду можно не вписывать. Если не взвешиваешь, добавь воду ингредиентом, иначе калорий на 100 г выйдет больше, чем на самом деле.</p>
+  <div id="rc-sum">${rcpSumHTML(r)}</div>
+  <label class="chk" for="rc-share"><input type="checkbox" id="rc-share"${r.share ? ' checked' : ''}><span>Добавить в общую базу рецептов: блюдо найдут в поиске все, кто пользуется приложением</span></label>
+  <button class="btn block" data-act="rcpSave">Сохранить рецепт</button>
+  ${r.id ? '<button class="btn danger block" data-act="rcpDelete">Удалить рецепт</button>' : ''}`;
+}
+function readRcp(){
+  const r = S.add && S.add.rcp, nm = $('#rc-name'); if (!r || !nm) return;
+  r.name = nm.value.trim().slice(0, 80);
+  r.total = num($('#rc-total').value) > 0 ? rnd1(num($('#rc-total').value)) : 0;
+  r.serv = num($('#rc-serv').value) >= 1 ? Math.min(100, Math.round(num($('#rc-serv').value))) : 0;
+  r.share = !!$('#rc-share').checked;
+  saveDraft();
+}
+function updRcpSum(){ const r = S.add.rcp, box = $('#rc-sum'), tot = $('#rc-total'); if (box) box.innerHTML = rcpSumHTML(r); if (tot){ const g = rcpTotals(r).g; tot.placeholder = g ? '≈ ' + fmtM(g) : 'необязательно'; } }
+// Состав рецепта в карточке продукта
+function rcpInfoHTML(it, ing){
+  const r = it.rc, t = rcpTotals(r), n = r.items.length;
+  const head = it.fromLink ? (it.src === 'my' ? '<div class="okmsg">Рецепт по ссылке. Он уже сохранён у тебя.</div>' : '<div class="okmsg">Рецепт по ссылке. Сохрани его, и он будет находиться в поиске.</div>') : '';
+  return `${head}<details class="ex"${it.fromLink ? ' open' : ''}><summary>Состав: ${n} ${plural(n, 'продукт', 'продукта', 'продуктов')}, готовое блюдо ${fmtM(t.w)} г${r.serv > 0 ? ', ' + r.serv + ' ' + plural(r.serv, 'порция', 'порции', 'порций') : ''}</summary>
+    <div class="rc-list">${r.items.map(x => `<div class="row"><span>${esc(x.name)}</span><span class="muted">${fmtM(x.g)} ${x.unit === 'ml' ? 'мл' : 'г'}</span></div>`).join('')}</div></details>
+  ${it.fromLink && it.src !== 'my' && !ing ? '<button class="btn ghost block" data-act="rcpKeep">Сохранить в мои рецепты</button>' : ''}`;
+}
+function pasteHTML(){
+  return `<div class="sh-head"><button class="back" data-act="backSearch">‹ Назад</button><button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div>
+  <h2 class="it-name">Рецепт по ссылке</h2>
+  <p class="small muted">Скопируй ссылку на рецепт из мессенджера и вставь сюда. Можно вставить сообщение целиком.</p>
+  <label class="f" for="pl-text">Ссылка</label>
+  <textarea id="pl-text" placeholder="Вставь ссылку сюда" autocomplete="off"></textarea>
+  <div id="pl-err"></div>
+  <button class="btn block" data-act="rcpPasteGo">Открыть рецепт</button>`;
+}
+
+/* recipe link: the whole recipe is packed into the link itself, after #r= (the site never sees this part) */
+const APP_URL = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : 'https://anyapodolskaya624-dot.github.io/sto-dney/';
+function b64u(bytes){ let s = ''; for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64u(s){ s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), out = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) out[i] = b.charCodeAt(i); return out; }
+async function streamBytes(bytes, ts){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(ts)).arrayBuffer()); }
+async function packRecipe(o){
+  const raw = new TextEncoder().encode(JSON.stringify(o));
+  if (window.CompressionStream){ try { return 'z' + b64u(await streamBytes(raw, new CompressionStream('deflate'))); } catch(e){} }
+  return 'j' + b64u(raw);
+}
+async function unpackRecipe(code){
+  if (code.length > 30000) throw new Error('long');
+  const kind = code[0], bytes = unb64u(code.slice(1));
+  const out = kind === 'z' ? await streamBytes(bytes, new DecompressionStream('deflate')) : kind === 'j' ? bytes : null;
+  if (!out) throw new Error('bad');
+  return JSON.parse(new TextDecoder().decode(out));
+}
+async function recipeLink(r){
+  return APP_URL + '#r=' + await packRecipe({v:1, n:r.name, w:r.total || 0, s:r.serv || 0, i:r.items.map(x => [x.name, x.brand || '', x.unit === 'ml' ? 1 : 0, x.g, x.k, x.p, x.f, x.c])});
+}
+function linkCode(s){ s = String(s || ''); const m = s.match(/#r=([A-Za-z0-9_-]{8,})/) || s.trim().match(/^([zj][A-Za-z0-9_-]{8,})$/); return m ? m[1] : null; }
+async function recipeFromCode(code){
+  const o = await unpackRecipe(code);
+  if (!o || o.v !== 1 || !Array.isArray(o.i)) throw new Error('bad');
+  return cleanRecipe({name:o.n, total:o.w, serv:o.s, items:o.i.map(a => Array.isArray(a) ? {name:a[0], brand:a[1], unit:a[2] === 1 ? 'ml' : 'g', g:a[3], k:a[4], p:a[5], f:a[6], c:a[7]} : null).filter(Boolean)});
+}
+async function openRecipeLink(code){
+  let r = null; try { r = await recipeFromCode(code); } catch(e){}
+  if (!r){ toast(window.DecompressionStream ? 'Ссылка на рецепт повреждена. Попроси прислать её ещё раз.' : 'Этот браузер не открывает ссылки на рецепты. Открой ссылку в Chrome или обнови телефон.'); return false; }
+  if (!S.add) openAdd(null, S.tab === 'food' ? S.foodDate : todayIso());
+  S.add.mode = null;
+  const have = myRecipeBySig(rcpSig(r));
+  pickItem(have ? Object.assign(fromMy(have), {fromLink:true}) : rcpItem(r, {fromLink:true}));
+  return true;
+}
+// Ссылка открыта, когда приложение уже готово: вход выполнен и профиль заполнен. До этого #r= ждёт в адресе.
+function checkHashRecipe(){
+  const code = linkCode(location.hash); if (!code) return;
+  if (!S.ready || S.recovery || (SB && !S.uid) || !DATA.meta.profile) return;
+  try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+  if (S.edit || S.act){ $('#sheet-root').innerHTML = ''; S.edit = null; S.act = null; }
+  openRecipeLink(code);
+}
+window.addEventListener('hashchange', checkHashRecipe);
+
+/* shared recipe base: everyone signed in finds these recipes in search; only the author can change or remove one */
+const RCPS = {list:null, loading:null};
+function loadRecipes(){
+  if (!SB || !S.uid) return Promise.resolve([]);
+  if (RCPS.list) return Promise.resolve(RCPS.list);
+  if (!RCPS.loading) RCPS.loading = (async () => {
+    try {
+      const r = await SB.from('recipes').select('id,data,user_id').order('updated_at', {ascending:false}).limit(2000); if (r.error) throw r.error;
+      const mine = new Set();
+      RCPS.list = (r.data || []).map(x => { if (x.user_id === S.uid) mine.add(String(x.id)); const c = cleanRecipe(x.data); return c ? rcpItem(c, {rid:String(x.id)}) : null; }).filter(Boolean);
+      shareMyRecipes(mine);
+    } catch(e){ RCPS.list = null; }
+    RCPS.loading = null; refreshResults(); return RCPS.list || [];
+  })();
+  return RCPS.loading;
+}
+async function shareRecipe(p){
+  if (!SB || !S.uid || !p || p.src !== 'recipe' || !p.recipe) return false;
+  const data = Object.assign({name:p.name}, p.recipe, {kcal:p.kcal, p:p.p, f:p.f, c:p.c, sig:p.sig});
+  try {
+    const r = await SB.from('recipes').upsert({id:p.id, data, user_id:S.uid}, {onConflict:'id'}); if (r.error) throw r.error;
+    if (RCPS.list){ const c = cleanRecipe(data); RCPS.list = RCPS.list.filter(x => x.rid !== p.id); if (c) RCPS.list.unshift(rcpItem(c, {rid:p.id})); }
+    return true;
+  } catch(e){ return false; }
+}
+async function unshareRecipe(id){
+  if (RCPS.list) RCPS.list = RCPS.list.filter(x => x.rid !== id);
+  if (!SB || !S.uid) return;
+  try { await SB.from('recipes').delete().eq('id', id).eq('user_id', S.uid); } catch(e){}
+}
+// Догнать то, что не ушло раньше (не было сети или облака): отправить отмеченные рецепты, убрать снятые с общей базы.
+function shareMyRecipes(mine){
+  if (S.rcpSynced) return; S.rcpSynced = true;
+  Object.values(DATA.products).forEach(p => {
+    if (p.src !== 'recipe') return;
+    if (p.share && !mine.has(p.id)) shareRecipe(p);
+    else if (!p.share && mine.has(p.id)) unshareRecipe(p.id);
+  });
+}
 
 /* describe in words (Claude estimate) */
 function describeHTML(){
@@ -1737,6 +1951,9 @@ function recentActs(){
   Object.keys(DATA.days).sort().reverse().slice(0, 60).forEach(k => { (DATA.days[k] && DATA.days[k].acts || []).slice().reverse().forEach(a => { if (a.type === 'app' || out.length >= 4) return; const key = a.type + '|' + (a.name || ''); if (seen.has(key)) return; seen.add(key); out.push(a); }); });
   return out;
 }
+// Расстояние по скорости и времени: 40 минут на 5,5 км/ч - 3,7 км.
+function kmFrom(speed, min){ return speed > 0 && min > 0 ? Math.round(speed * min / 60 * 10) / 10 : 0; }
+function kmPh(speed, min){ const k = kmFrom(speed, min); return k > 0 ? '≈ ' + fmt1(k) : 'необязательно'; }
 function renderAct(){
   const A = S.act; if (!A) return;
   if (A.view === 'pick'){
@@ -1750,16 +1967,17 @@ function renderAct(){
   const t = actType(A.type), v = A.vals || {}, edit = !!(A.id || A.wk);
   const title = A.wk ? A.title : (A.type === 'app' && v.name) ? v.name : t.n;
   const fields = t.f.map(k => {
-    const f = AF[k], has = v[k] != null && v[k] !== '' && v[k] !== 0;
+    // расстояние, посчитанное по скорости и времени, в поле не пишем: оно пересчитается, если поменять скорость или время
+    const f = AF[k], has = v[k] != null && v[k] !== '' && v[k] !== 0 && !(k === 'km' && v.kmAuto);
     const val = has ? (f.text ? String(v[k]) : String(v[k]).replace('.', ',')) : '';
     const walk = A.type === 'walk_out';
     const lbl = walk && k === 'steps' ? 'Шаги за прогулку' : walk && k === 'min' ? 'Время, минут' : f.l;
-    const ph = walk && k === 'steps' ? 'например, 6000' : walk && k === 'min' ? 'необязательно' : k === 'min' && A.wk ? 'по плану ' + planMinutes(cday(A.date)) : f.ph || '';
-    return `<div${f.text ? ' class="full"' : ''}><label class="f" for="af-${k}">${lbl}</label><input id="af-${k}" ${f.text ? 'maxlength="80"' : 'inputmode="' + f.im + '"'} value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="off"></div>`;
+    const ph = walk && k === 'steps' ? 'например, 6000' : walk && k === 'min' ? 'необязательно' : k === 'min' && A.wk ? 'по плану ' + planMinutes(cday(A.date)) : k === 'km' && t.f.includes('speed') ? kmPh(v.speed, v.min) : f.ph || '';
+    return `<div${f.text ? ' class="full"' : ''}><label class="f" for="af-${k}">${lbl}</label><input id="af-${k}" ${f.text ? 'maxlength="80"' : 'inputmode="' + f.im + '"'} value="${esc(val)}" placeholder="${esc(ph)}" autocomplete="off" data-inp="af"></div>`;
   }).join('');
   const hint = A.type === 'walk_out'
     ? 'Шаги - с телефона или часов. Если время не знаешь, приложение посчитает примерно: 1000 шагов - около 10 минут. Прогулка - по желанию, без неё челлендж засчитывается так же.'
-    : 'Калории с часов видны во вкладке «Спорт», но к норме еды не прибавляются: норма уже рассчитана с ежедневной тренировкой. Любая активность от 15 минут засчитывается как тренировка дня.';
+    : (t.f.includes('speed') ? 'Если впишешь скорость и время, расстояние посчитается само. ' : '') + 'Калории с часов видны во вкладке «Спорт», но к норме еды не прибавляются: норма уже рассчитана с ежедневной тренировкой. Любая активность от 15 минут засчитывается как тренировка дня.';
   setSheet(`<div class="sh-head">${edit ? `<h2>${esc(title)}</h2>` : '<button class="back" data-act="actBack">‹ Все виды</button>'}<button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div>
   ${edit ? '' : `<div class="act-h"><span class="ai">${aIcon(A.type)}</span><h2>${esc(t.n)}${t.s ? ' <span class="muted">· ' + esc(t.s) + '</span>' : ''}</h2></div>`}
   ${A.wk ? `<p class="small muted">${fmtDate(A.date, true)} · тренировка из приложения</p>` : `<div><label class="f" for="af-date">День</label><input id="af-date" type="date" value="${A.date}" max="${todayIso()}"></div>`}
@@ -2186,6 +2404,7 @@ ACT.codeSearch = () => runCode(S.add.q.trim());
 ACT.newProduct = () => openForm({code:S.add.code || ((/^\d{8,14}$/.test(S.add.q.trim())) ? S.add.q.trim() : ''), name:/^\d+$/.test(S.add.q.trim()) ? '' : S.add.q.trim(), src:'manual'});
 ACT.editItem = () => {
   const it = S.add.item;
+  if (it.rc && it.src === 'my') return ACT.rcpEdit();
   if (it.src === 'my'){ const p = DATA.products[it.pid]; openForm({id:p.id, name:p.name, brand:p.brand, code:p.code, unit:p.unit, kcal:p.kcal, p:p.p, f:p.f, c:p.c, pn:p.portions && p.portions[0] ? p.portions[0].n : '', pg:p.portions && p.portions[0] ? p.portions[0].g : null, src:p.src}); }
   else openForm({name:it.name, brand:it.brand, code:it.code, unit:it.unit, kcal:it.kcal, p:it.p, f:it.f, c:it.c, pn:it.portions && it.portions[0] ? it.portions[0].n : '', pg:it.portions && it.portions[0] ? it.portions[0].g : null, src:it.src === 'off' ? 'off-fixed' : 'manual', note:'Поправь цифры по упаковке. Исправление сохранится у тебя и у подруг: дальше этот штрихкод у всех найдётся с новыми цифрами.'});
 };
@@ -2198,6 +2417,78 @@ ACT.saveProduct = () => {
   putProduct(prod); if (prod.code) shareFix(prod); toast(prod.code ? 'Сохранено: подруги тоже увидят эти цифры' : 'Продукт сохранён'); pickItem(fromMy(prod));
 };
 ACT.deleteProduct = () => { const id = S.add.form.id; delete DATA.products[id]; persist('products', id, null); toast('Удалено из моих продуктов'); S.add.view = 'search'; renderAdd(); };
+ACT.newRecipe = () => {
+  const d = loadDraft(), q = S.add.q.trim();
+  if (d && d.items.length){ S.add.draft = true; openRecipe(Object.assign({name:'', items:[], total:0, serv:0, share:true}, d, {id:undefined})); return; }
+  S.add.draft = false; openRecipe({name:/^\d+$/.test(q) ? '' : q, items:[], total:0, serv:0, share:true});
+};
+ACT.rcpFresh = () => { dropDraft(); S.add.draft = false; openRecipe({name:'', items:[], total:0, serv:0, share:true}); };
+ACT.rcpAddIng = () => { readRcp(); if (S.add.rcp.items.length >= RCP_MAX){ toast('В рецепте может быть до ' + RCP_MAX + ' ингредиентов'); return; } Object.assign(S.add, {mode:'rcp', view:'search', q:''}); renderAdd(); };
+ACT.rcpWater = () => { readRcp(); S.add.rcp.items.push({name:'Вода', brand:'', unit:'ml', g:1000, k:0, p:0, f:0, c:0}); saveDraft(); renderAdd(); const w = $('#rg-' + (S.add.rcp.items.length - 1)); if (w){ w.focus(); w.select(); } };
+ACT.rcpBack = () => { S.add.mode = null; S.add.view = 'recipe'; renderAdd(); };
+ACT.rcpPut = () => {
+  const A = S.add, it = A.item, g = num($('#amt').value);
+  if (!(g > 0)){ toast('Укажи количество'); return; }
+  if (it.pid && it.pid === A.rcp.id){ toast('Рецепт не может входить сам в себя'); return; }
+  A.rcp.items.push({name:it.name, brand:it.brand || '', unit:it.unit === 'ml' ? 'ml' : 'g', g:rnd1(g), k:it.kcal || 0, p:it.p || 0, f:it.f || 0, c:it.c || 0});
+  A.mode = null; A.q = ''; A.view = 'recipe'; saveDraft(); renderAdd();
+  toast('В рецепте: ' + it.name + ', ' + fmtM(g) + ' ' + unitL(it));
+};
+ACT.rcpDel = el => { readRcp(); S.add.rcp.items.splice(Number(el.dataset.i), 1); saveDraft(); renderAdd(); };
+ACT.rcpExit = () => { readRcp(); const r = S.add.rcp; S.add.view = 'search'; S.add.mode = null; renderAdd(); if (!r.id && r.items.length) toast('Черновик рецепта сохранён: нажми «Рецепт», чтобы продолжить'); };
+ACT.rcpSave = () => {
+  readRcp(); const A = S.add, r = A.rcp, t = rcpTotals(r);
+  if (!r.name){ toast('Напиши название блюда'); const n = $('#rc-name'); if (n) n.focus(); return; }
+  if (!r.items.length){ toast('Добавь хотя бы один ингредиент'); return; }
+  if (r.items.some(x => !(x.g > 0))){ toast('У каждого ингредиента нужны граммы'); return; }
+  if (t.per.kcal > 950){ toast('Проверь вес готового блюда: выходит больше 950 ккал на 100 г'); return; }
+  const old = r.id && DATA.products[r.id];
+  const prod = rcpProduct(r, r.id || ('r' + uid()), (old && old.created) || Date.now());
+  putProduct(prod);
+  if (!r.id) dropDraft();
+  A.draft = false; A.rcp = null;
+  pickItem(fromMy(prod)); toast('Рецепт сохранён');
+  if (prod.share){
+    if (SB && S.uid) shareRecipe(prod).then(ok => toast(ok ? 'Рецепт сохранён и добавлен в общую базу' : 'Рецепт сохранён у тебя. В общую базу он уйдёт, когда облако будет доступно'));
+  } else if (old && old.share) unshareRecipe(prod.id);
+};
+ACT.rcpDelete = () => {
+  const id = S.add.rcp && S.add.rcp.id, p = id && DATA.products[id]; if (!p) return;
+  if (!S.rcpDelArmed){ S.rcpDelArmed = true; setTimeout(() => { S.rcpDelArmed = false; }, 4000); toast('Нажми «Удалить рецепт» ещё раз, чтобы удалить'); return; }
+  S.rcpDelArmed = false;
+  delete DATA.products[id]; persist('products', id, null);
+  if (p.share) unshareRecipe(id);
+  S.add.rcp = null; S.add.view = 'search'; renderAdd(); toast('Рецепт удалён');
+};
+ACT.rcpEdit = () => {
+  const p = DATA.products[S.add.item && S.add.item.pid]; if (!p || !p.recipe) return;
+  S.add.draft = false;
+  openRecipe({id:p.id, name:p.name, items:clone(p.recipe.items), total:p.recipe.total || 0, serv:p.recipe.serv || 0, share:!!p.share});
+};
+ACT.rcpKeep = () => {
+  const it = S.add.item, r = it && it.rc; if (!r) return;
+  const have = myRecipeBySig(rcpSig(r));
+  if (have){ pickItem(fromMy(have)); toast('Этот рецепт уже есть у тебя'); return; }
+  const prod = rcpProduct(Object.assign({}, r, {share:false}), 'r' + uid(), Date.now());
+  putProduct(prod); pickItem(fromMy(prod)); toast('Рецепт сохранён: теперь он находится в поиске');
+};
+ACT.rcpShare = async () => {
+  const it = S.add.item, r = it && it.rc; if (!r) return;
+  // ссылка готовится заранее, при открытии карточки: телефон разрешает «Поделиться» только сразу после нажатия
+  let url = it.link;
+  if (!url){ try { url = it.link = await recipeLink(r); } catch(e){ toast('Не получилось сделать ссылку'); return; } }
+  const text = 'Рецепт «' + r.name + '» для приложения «Сто дней»: ' + fmtK(it.kcal) + ' ккал на 100 г. Открой ссылку, чтобы сохранить его себе.';
+  if (navigator.share){ try { await navigator.share({title:r.name, text, url}); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+  const txt = text + '\n' + url;
+  const fallback = () => { const box = $('#rc-link'); if (!box) return; box.innerHTML = '<label class="f" for="rc-link-t">Выдели и скопируй:</label><textarea id="rc-link-t" readonly></textarea>'; const t = $('#rc-link-t'); t.value = txt; t.select(); };
+  try { navigator.clipboard.writeText(txt).then(() => toast('Ссылка скопирована: вставь её в сообщение'), fallback); } catch(e){ fallback(); }
+};
+ACT.rcpPaste = () => { S.add.view = 'paste'; renderAdd(); };
+ACT.rcpPasteGo = async () => {
+  const code = linkCode($('#pl-text').value), box = $('#pl-err');
+  if (!code){ box.innerHTML = '<div class="warn">Здесь нет ссылки на рецепт. Скопируй её целиком, вместе с тем, что после знака #.</div>'; return; }
+  if (!(await openRecipeLink(code))) box.innerHTML = '<div class="warn">Не получилось открыть рецепт. Попроси прислать ссылку ещё раз.</div>';
+};
 ACT.describe = () => { S.add.view = 'describe'; S.add.ds = {}; renderAdd(); };
 ACT.describeRun = async () => {
   const txt = $('#ds-text').value.trim(); if (!txt || !S.sample) return;
@@ -2242,8 +2533,9 @@ ACT.actSave = () => {
     if (!el.value.trim()) return;
     const n = num(el.value);
     if (!(n >= 0) || n > f.max){ errs.push(f.l.split(',')[0].toLowerCase() + ': число до ' + f.max.toLocaleString('ru-RU')); return; }
-    if (n > 0) o[k] = k === 'km' || k === 'incline' ? Math.round(n * 10) / 10 : Math.round(n);
+    if (n > 0) o[k] = k === 'km' || k === 'incline' || k === 'speed' ? Math.round(n * 10) / 10 : Math.round(n);
   });
+  if (!(o.km > 0) && kmFrom(o.speed, o.min) > 0){ o.km = kmFrom(o.speed, o.min); o.kmAuto = true; }
   if (o.hr && o.hr < 40) errs.push('пульс: от 40');
   if (A.type === 'walk_out'){ if (!(o.steps > 0) && !(o.min > 0)) errs.push('впиши шаги или время'); }
   else if (!A.wk && !(o.min > 0)) errs.push('впиши время в минутах');
@@ -2421,6 +2713,9 @@ INP.q = el => { S.add.q = el.value; refreshResults(); };
 INP.amt = el => { S.add.g = num(el.value) || 0; $('#amt-sum').innerHTML = sumHTML(S.add.item, S.add.g); };
 INP.edg = el => { const day = DATA.days[S.edit.date], e = day.entries.find(x => x.id === S.edit.id); $('#ed-sum').innerHTML = sumHTML({kcal:e.k, p:e.p, f:e.f, c:e.c}, num(el.value) || 0); };
 INP.pf = () => updatePFCheck();
+INP.rcp = () => { readRcp(); updRcpSum(); };
+INP.rcpg = el => { const r = S.add.rcp, i = Number(el.dataset.i), x = r && r.items[i]; if (!x) return; x.g = num(el.value) > 0 ? rnd1(num(el.value)) : 0; const k = $('#rk-' + i); if (k) k.textContent = ingLine(x); updRcpSum(); saveDraft(); };
+INP.af = () => { const km = $('#af-km'), sp = $('#af-speed'), mn = $('#af-min'); if (km && sp && mn) km.placeholder = kmPh(num(sp.value), num(mn.value)); };
 INP.pr = () => updatePreview();
 
 document.addEventListener('click', e => {
