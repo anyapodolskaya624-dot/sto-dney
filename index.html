@@ -2649,17 +2649,19 @@ async function openInbox(){
 // поэтому проверяем, что нужные функции есть. В браузере всё это молча пропускается.
 function widgetBridge(){ const A = window.StoDneyAndroid; return A && typeof A.widget === 'function' ? A : null; }
 let widgetLast = null;
-// Передать виджету цифры за сегодня: съедено и нормы. Пустая строка - стереть (вышли из аккаунта, нет профиля).
+// Передать виджету цифры за сегодня: съедено и нормы, и цвет темы (col) с вариантом (th: auto, light, dark).
+// Вышли из аккаунта или нет профиля - только цвет, без цифр: виджет покажет «Открой приложение».
 function pushWidget(){
   const A = widgetBridge(); if (!A) return;
   let out = '';
   try {
+    const look = {col:getColor(), th:getTheme()};
     const p = DATA.meta && DATA.meta.profile;
     if (p && !(SB && !S.uid) && !S.recovery){
       if (!S.profile) S.profile = p;
       const t = calc(p, currentWeight()), date = todayIso(), m = dayMacros(DATA.days[date]), r = Math.round;
-      out = JSON.stringify({date, k:r(m.k), p:r(m.p), f:r(m.f), c:r(m.c), tk:r(t.kcal), tp:r(t.prot), tf:r(t.fat), tc:r(t.carb)});
-    }
+      out = JSON.stringify({date, k:r(m.k), p:r(m.p), f:r(m.f), c:r(m.c), tk:r(t.kcal), tp:r(t.prot), tf:r(t.fat), tc:r(t.carb), ...look});
+    } else out = JSON.stringify(look);
   } catch(e){ return; }
   if (out === widgetLast) return;
   widgetLast = out;
@@ -2946,12 +2948,14 @@ ACT.setColor = el => {
   try { if (c === 'green') localStorage.removeItem('sto-color'); else localStorage.setItem('sto-color', c); } catch(e){}
   if (c === 'green') document.documentElement.removeAttribute('data-color'); else document.documentElement.setAttribute('data-color', c);
   applyTheme(getTheme());
+  pushWidget();
   document.querySelectorAll('[data-act="setColor"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === c)));
 };
 ACT.setTheme = el => {
   const t = el.dataset.th;
   try { if (t === 'auto') localStorage.removeItem('sto-theme'); else localStorage.setItem('sto-theme', t); } catch(e){}
   applyTheme(t);
+  pushWidget();
   document.querySelectorAll('[data-act="setTheme"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.th === t)));
 };
 ACT.scan = () => openScanner();
