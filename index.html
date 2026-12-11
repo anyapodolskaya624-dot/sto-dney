@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#EDF2EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#060B08" media="(prefers-color-scheme: dark)">
-<script>try{var t=localStorage.getItem('sto-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<script>try{var t=localStorage.getItem('sto-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);var c=localStorage.getItem('sto-color');if(/^(pink|blue|violet|orange)$/.test(c||''))document.documentElement.setAttribute('data-color',c);}catch(e){}</script>
 <script>
 // Если приложение не смогло открыться, вместо вечной загрузки показать причину и кнопку «Открыть ещё раз».
 (function(){
@@ -68,6 +68,58 @@ img{max-width:100%}
   --good:#4CC18B; --good-soft:#143323; --bad:#F27D74; --bad-soft:#3D1F1D;
   --prot:#4FCB8A; --fat:#F0BC44; --carb:#7D9BFF; --scrim:rgba(0,0,0,.6); color-scheme:dark;
 }
+/* Цвет темы (data-color на <html>): меняет фон, текст и основной цвет. Цвета "хорошо/плохо" и БЖУ общие для всех цветов.
+   Светлый набор - :root[data-color], тёмный - с более сильным селектором, чтобы перебить светлый. */
+:root[data-color="pink"]{
+  --bg:#F6EEF1; --surface:#FFFFFF; --surface-2:#EEE1E6; --field:#FBF6F8; --ink:#24121A; --muted:#6E5661; --line:#E3D0D8;
+  --accent:#C2185B; --accent-ink:#FFFFFF; --accent-soft:#F8DCE7; --btn:#A3154D; --btn-ink:#FFF3F7;
+}
+:root[data-color="blue"]{
+  --bg:#ECF0F6; --surface:#FFFFFF; --surface-2:#DFE6F0; --field:#F5F8FB; --ink:#0F1826; --muted:#546173; --line:#CFD8E4;
+  --accent:#1E5FC2; --accent-ink:#FFFFFF; --accent-soft:#D9E5F8; --btn:#174C9C; --btn-ink:#F0F5FD;
+}
+:root[data-color="violet"]{
+  --bg:#F0EEF6; --surface:#FFFFFF; --surface-2:#E5E1F0; --field:#F8F6FB; --ink:#1A1426; --muted:#625A73; --line:#D8D2E4;
+  --accent:#6B3FC4; --accent-ink:#FFFFFF; --accent-soft:#E6DDF8; --btn:#56309F; --btn-ink:#F5F1FD;
+}
+:root[data-color="orange"]{
+  --bg:#F7F0EB; --surface:#FFFFFF; --surface-2:#EFE3DB; --field:#FCF7F4; --ink:#24160E; --muted:#6E5D52; --line:#E5D5CA;
+  --accent:#C2501A; --accent-ink:#FFFFFF; --accent-soft:#FADFD0; --btn:#A3410F; --btn-ink:#FFF4EE;
+}
+@media (prefers-color-scheme: dark){
+  :root[data-color="pink"]:not([data-theme="light"]){
+    --bg:#0B0609; --surface:#180F14; --surface-2:#24181E; --field:#1D1218; --ink:#F4E4EB; --muted:#A68C98; --line:#33212A;
+    --accent:#F06A9F; --accent-ink:#1A0610; --accent-soft:#2E1220; --btn:#9C2B5E; --btn-ink:#FCEAF2;
+  }
+  :root[data-color="blue"]:not([data-theme="light"]){
+    --bg:#05080D; --surface:#0E1520; --surface-2:#172130; --field:#111A27; --ink:#E3ECF7; --muted:#8B9BB0; --line:#1F2C3D;
+    --accent:#6AA5FF; --accent-ink:#04101F; --accent-soft:#112238; --btn:#2357A8; --btn-ink:#EAF2FD;
+  }
+  :root[data-color="violet"]:not([data-theme="light"]){
+    --bg:#08060D; --surface:#130F1C; --surface-2:#1E1829; --field:#181322; --ink:#EAE4F6; --muted:#9C93B0; --line:#2A2238;
+    --accent:#A98BF5; --accent-ink:#120A24; --accent-soft:#221A38; --btn:#5B3AA8; --btn-ink:#F2EDFD;
+  }
+  :root[data-color="orange"]:not([data-theme="light"]){
+    --bg:#0C0805; --surface:#1A120D; --surface-2:#261B14; --field:#1F1610; --ink:#F6E9E0; --muted:#AA9585; --line:#35261C;
+    --accent:#FF8A4C; --accent-ink:#1F0A00; --accent-soft:#33190B; --btn:#A9481A; --btn-ink:#FFF0E8;
+  }
+}
+:root[data-color="pink"][data-theme="dark"]{
+  --bg:#0B0609; --surface:#180F14; --surface-2:#24181E; --field:#1D1218; --ink:#F4E4EB; --muted:#A68C98; --line:#33212A;
+  --accent:#F06A9F; --accent-ink:#1A0610; --accent-soft:#2E1220; --btn:#9C2B5E; --btn-ink:#FCEAF2;
+}
+:root[data-color="blue"][data-theme="dark"]{
+  --bg:#05080D; --surface:#0E1520; --surface-2:#172130; --field:#111A27; --ink:#E3ECF7; --muted:#8B9BB0; --line:#1F2C3D;
+  --accent:#6AA5FF; --accent-ink:#04101F; --accent-soft:#112238; --btn:#2357A8; --btn-ink:#EAF2FD;
+}
+:root[data-color="violet"][data-theme="dark"]{
+  --bg:#08060D; --surface:#130F1C; --surface-2:#1E1829; --field:#181322; --ink:#EAE4F6; --muted:#9C93B0; --line:#2A2238;
+  --accent:#A98BF5; --accent-ink:#120A24; --accent-soft:#221A38; --btn:#5B3AA8; --btn-ink:#F2EDFD;
+}
+:root[data-color="orange"][data-theme="dark"]{
+  --bg:#0C0805; --surface:#1A120D; --surface-2:#261B14; --field:#1F1610; --ink:#F6E9E0; --muted:#AA9585; --line:#35261C;
+  --accent:#FF8A4C; --accent-ink:#1F0A00; --accent-soft:#33190B; --btn:#A9481A; --btn-ink:#FFF0E8;
+}
 *{box-sizing:border-box}
 html,body{min-height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.45;-webkit-text-size-adjust:100%}
@@ -110,6 +162,11 @@ p{margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;background:var(--surface)}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px 14px}
+.sw{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:56px;font-size:12px;font-weight:600;color:var(--muted)}
+.sw i{width:34px;height:34px;border-radius:50%;background:var(--sw);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.sw[aria-pressed="true"]{color:var(--ink);font-weight:800}
+.sw[aria-pressed="true"] i{outline:2px solid var(--ink);outline-offset:3px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:5px}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
@@ -2532,6 +2589,7 @@ function openSettings(){
   const th = getTheme();
   openSheet(`<div class="sh-head"><h2>Профиль и нормы</h2><button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div>
   <div><h3 class="eyebrow" style="margin:0 0 8px">Тема</h3><div class="chips" role="group" aria-label="Тема">${[['auto','Как в телефоне'],['light','Светлая'],['dark','Тёмная']].map(([k, n]) => `<button class="chip" data-act="setTheme" data-th="${k}" aria-pressed="${th === k}">${n}</button>`).join('')}</div></div>
+  <div><h3 class="eyebrow" style="margin:0 0 8px">Цвет</h3><div class="swatches" role="group" aria-label="Цвет">${COLORS.map(([k, n, c]) => `<button class="sw" data-act="setColor" data-c="${k}" aria-pressed="${getColor() === k}" style="--sw:${c}"><i></i>${n}</button>`).join('')}</div></div>
   ${widgetBlock()}
   ${profileForm(S.profile)}
   ${SB ? `<h3 class="eyebrow" style="margin-top:6px">Команда</h3>${teamForm(t)}` : ''}
@@ -2873,8 +2931,20 @@ function getTheme(){ try { const t = localStorage.getItem('sto-theme'); return t
 function applyTheme(t){
   const r = document.documentElement;
   if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t); else r.removeAttribute('data-theme');
-  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { const dark = t === 'dark' || (t === 'auto' && /dark/.test(m.getAttribute('media') || '')); m.setAttribute('content', dark ? '#060B08' : '#EDF2EF'); });
+  const bg = COLOR_BG[getColor()] || COLOR_BG.green;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(m => { const dark = t === 'dark' || (t === 'auto' && /dark/.test(m.getAttribute('media') || '')); m.setAttribute('content', dark ? bg[1] : bg[0]); });
 }
+// Цвет темы: ключ, название, цвет кружка. Фон каждого цвета (светлый, тёмный) - для полосок телефона.
+const COLORS = [['green','Зелёный','#2E9E63'],['pink','Розовый','#E0487F'],['blue','Синий','#3A7BE0'],['violet','Фиолетовый','#8257E0'],['orange','Оранжевый','#EE6A2C']];
+const COLOR_BG = { green:['#EDF2EF','#060B08'], pink:['#F6EEF1','#0B0609'], blue:['#ECF0F6','#05080D'], violet:['#F0EEF6','#08060D'], orange:['#F7F0EB','#0C0805'] };
+function getColor(){ try { const c = localStorage.getItem('sto-color'); return COLOR_BG[c] ? c : 'green'; } catch(e){ return 'green'; } }
+ACT.setColor = el => {
+  const c = el.dataset.c;
+  try { if (c === 'green') localStorage.removeItem('sto-color'); else localStorage.setItem('sto-color', c); } catch(e){}
+  if (c === 'green') document.documentElement.removeAttribute('data-color'); else document.documentElement.setAttribute('data-color', c);
+  applyTheme(getTheme());
+  document.querySelectorAll('[data-act="setColor"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === c)));
+};
 ACT.setTheme = el => {
   const t = el.dataset.th;
   try { if (t === 'auto') localStorage.removeItem('sto-theme'); else localStorage.setItem('sto-theme', t); } catch(e){}
