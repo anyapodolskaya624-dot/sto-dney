@@ -48,6 +48,7 @@ img{max-width:100%}
   --sun:#E3A414; --sun-soft:#FAEBC6;
   --good:#1F8657; --good-soft:#D6EEE2; --bad:#C43F37; --bad-soft:#F5DCDA;
   --prot:#1B7A4B; --fat:#E3A414; --carb:#4A74D4;
+  --ok:#1B7A4B; --ok-ink:#FFFFFF; /* зелёный «хорошо»: дни, кольца, клетчатка, графики. Цвета темы его не меняют. */
   --scrim:rgba(8,14,12,.48);
   --font-display:"Unbounded","Arial Black",system-ui,sans-serif;
   --font-body:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -59,6 +60,7 @@ img{max-width:100%}
   --sun:#F0BC44; --sun-soft:#3A3016;
   --good:#4CC18B; --good-soft:#143323; --bad:#F27D74; --bad-soft:#3D1F1D;
   --prot:#4FCB8A; --fat:#F0BC44; --carb:#7D9BFF; --scrim:rgba(0,0,0,.6); color-scheme:dark;
+  --ok:#4FCB8A; --ok-ink:#04140B;
 }}
 :root[data-theme="dark"]{
   --bg:#060B08; --surface:#0F1813; --surface-2:#18241D; --field:#121D17; --ink:#E4F2EA; --muted:#8CA497; --line:#21332A;
@@ -67,6 +69,7 @@ img{max-width:100%}
   --sun:#F0BC44; --sun-soft:#3A3016;
   --good:#4CC18B; --good-soft:#143323; --bad:#F27D74; --bad-soft:#3D1F1D;
   --prot:#4FCB8A; --fat:#F0BC44; --carb:#7D9BFF; --scrim:rgba(0,0,0,.6); color-scheme:dark;
+  --ok:#4FCB8A; --ok-ink:#04140B;
 }
 /* Цвет темы (data-color на <html>): меняет фон, текст и основной цвет. Цвета "хорошо/плохо" и БЖУ общие для всех цветов.
    Светлый набор - :root[data-color], тёмный - с более сильным селектором, чтобы перебить светлый. */
@@ -180,13 +183,13 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-b
 .hero .hint{font-size:13.5px;color:var(--muted)}
 .g100{display:grid;grid-template-columns:repeat(10,9px);gap:2px}
 .g100 i{width:9px;height:9px;border-radius:2px;background:var(--surface-2)}
-.g100 i.done,.gbig i.done{background:var(--accent)}
+.g100 i.done,.gbig i.done{background:var(--ok)}
 .g100 i.half,.gbig i.half{background:var(--sun)}
 .g100 i.miss,.gbig i.miss{background:var(--bad-soft)}
 .g100 i.now,.gbig i.now{box-shadow:0 0 0 2px var(--ink)}
 .gbig{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
 .gbig i{aspect-ratio:1;max-width:100%;border-radius:6px;background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:700;color:var(--muted)}
-.gbig i.done{color:var(--accent-ink)}
+.gbig i.done{color:var(--ok-ink)}
 .gbig i.half{color:#3a2a00}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);margin-top:10px}
 .legend b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -196,7 +199,7 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-b
 .ringw{position:relative;width:128px;height:128px}
 .ring{width:128px;height:128px;display:block}
 .rb{fill:none;stroke:var(--surface-2);stroke-width:12}
-.rf{fill:none;stroke:var(--accent);stroke-width:12;stroke-linecap:round}
+.rf{fill:none;stroke:var(--ok);stroke-width:12;stroke-linecap:round}
 .rf.over{stroke:var(--bad)}
 .ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .ringc b{font-family:var(--font-display);font-size:24px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
@@ -225,7 +228,7 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-b
 .dring svg{display:block;width:100%;height:100%}
 .dring line{stroke-linecap:round}
 .dring .off{stroke:var(--line)}
-.dring .on{stroke:var(--accent)}
+.dring .on{stroke:var(--ok)}
 .dring .on.cp{stroke:var(--prot)} .dring .on.cf{stroke:var(--fat)} .dring .on.cc{stroke:var(--carb)}
 .dring-c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center}
 .dring-c b{font-family:var(--font-display);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -404,14 +407,14 @@ details.ex .e{color:var(--muted);font-size:13.5px}
 .chart{width:100%;height:auto;display:block}
 .chart text{fill:var(--muted);font-size:11px;font-family:var(--font-body)}
 .chart .grid{stroke:var(--line);stroke-width:1}
-.chart .avg{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.chart .avg{fill:none;stroke:var(--ok);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
 .chart .pt{fill:var(--muted);opacity:.55}
 .chart .goal{stroke:var(--good);stroke-width:1.5;stroke-dasharray:5 4}
 .chart .tl{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 4;opacity:.6}
-.chart .b-ok{fill:var(--accent)}
+.chart .b-ok{fill:var(--ok)}
 .chart .b-over{fill:var(--bad)}
 .chart .b-low{fill:var(--sun)}
-.chart .last{fill:var(--accent)}
+.chart .last{fill:var(--ok)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
 .stats div{background:var(--field);border-radius:12px;padding:9px 8px;min-width:0}
 .stats b{display:block;font-family:var(--font-display);font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -1278,7 +1281,7 @@ function dashRing(frac, size, center, cls){
   }
   return `<div class="dring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 100 100" aria-hidden="true">${lines}</svg><div class="dring-c">${center || ''}</div></div>`;
 }
-const LEAF = '<svg class="leaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20c-.6-6.8 2.6-14 15.5-15.5C19.3 15.6 12.5 20.6 4.5 20z" fill="var(--accent)"/><path d="M5 19.5c3.5-4.5 6.5-7.5 11-10.5" fill="none" stroke="var(--field)" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const LEAF = '<svg class="leaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20c-.6-6.8 2.6-14 15.5-15.5C19.3 15.6 12.5 20.6 4.5 20z" fill="var(--ok)"/><path d="M5 19.5c3.5-4.5 6.5-7.5 11-10.5" fill="none" stroke="var(--field)" stroke-width="1.6" stroke-linecap="round"/></svg>';
 function fiberCard(date){
   const f = dayFiber(DATA.days[date]), t = S.T.fib;
   const top = f.top.length ? 'Больше всего дали: ' + f.top.map(x => `<b>${esc(x.name)}</b> ${fmtFb(x.g)} г`).join(', ') : f.approx ? 'У записанных продуктов нет данных о клетчатке.' : 'Больше всего её в овощах, фруктах, крупах, бобовых и цельнозерновом хлебе.';
@@ -2235,7 +2238,7 @@ function weightChart(){
     ${showGoal ? `<line class="goal" x1="${L}" x2="${W - R}" y1="${Y(goal).toFixed(1)}" y2="${Y(goal).toFixed(1)}"/><text x="${W - R}" y="${(Y(goal) - 5).toFixed(1)}" text-anchor="end">цель ${fmt1(goal)}</text>` : ''}
     ${pts}<path class="avg" d="${line}"/><circle class="last" cx="${X(last.date).toFixed(1)}" cy="${Y(last.kg).toFixed(1)}" r="5"/>
     <text x="${L}" y="${H - 6}">${fmtDate(d0)}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">${fmtDate(d1)}</text></svg>
-    <div class="legend"><span><b style="background:var(--accent)"></b>${ws.length >= 5 && span / (ws.length - 1) <= 3 ? 'среднее за 7 дней' : 'изменение веса'}</span><span><b style="background:var(--muted);opacity:.55;border-radius:50%"></b>замеры</span>${showGoal ? '<span><b style="background:var(--good)"></b>цель</span>' : ''}</div>`;
+    <div class="legend"><span><b style="background:var(--ok)"></b>${ws.length >= 5 && span / (ws.length - 1) <= 3 ? 'среднее за 7 дней' : 'изменение веса'}</span><span><b style="background:var(--muted);opacity:.55;border-radius:50%"></b>замеры</span>${showGoal ? '<span><b style="background:var(--good)"></b>цель</span>' : ''}</div>`;
 }
 function kcalChart(){
   const W = 520, H = 170, L = 8, R = 8, Tp = 16, B = 26, today = todayIso(), t = S.T.kcal;
@@ -2252,7 +2255,7 @@ function kcalChart(){
   });
   const logged = vals.filter(v => v >= t * 0.5); const avg = logged.length ? logged.reduce((a, b) => a + b, 0) / logged.length : 0;
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Калории за 14 дней">${bars}<line class="tl" x1="${L}" x2="${W - R}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}"/><text x="${W - R}" y="${(Y(t) - 5).toFixed(1)}" text-anchor="end">норма ${t}</text></svg>
-  <div class="legend"><span><b style="background:var(--accent)"></b>в норме</span><span><b style="background:var(--bad)"></b>больше нормы на 10%+</span><span><b style="background:var(--sun)"></b>записано мало</span></div>
+  <div class="legend"><span><b style="background:var(--ok)"></b>в норме</span><span><b style="background:var(--bad)"></b>больше нормы на 10%+</span><span><b style="background:var(--sun)"></b>записано мало</span></div>
   ${logged.length ? `<p class="small muted" style="margin-top:8px">В среднем ${fmtK(avg)} ккал в записанные дни (${logged.length} из 14).</p>` : ''}`;
 }
 // Неделя по БЖУ и клетчатке: средние за последние 7 дней (только дни, где еда записана) и сколько дней было в норме.
@@ -2322,7 +2325,7 @@ function viewProgress(){
   <section class="card">${weekMacros()}</section>
   <section class="card">${weekSources()}</section>
   <section class="card"><h3>100 дней</h3>${grid100(true)}
-    <div class="legend"><span><b style="background:var(--accent)"></b>тренировка и еда: ${cnt.done}</span><span><b style="background:var(--sun)"></b>что-то одно: ${cnt.half}</span><span><b style="background:var(--bad-soft)"></b>пропуск: ${cnt.miss}</span></div></section>
+    <div class="legend"><span><b style="background:var(--ok)"></b>тренировка и еда: ${cnt.done}</span><span><b style="background:var(--sun)"></b>что-то одно: ${cnt.half}</span><span><b style="background:var(--bad-soft)"></b>пропуск: ${cnt.miss}</span></div></section>
   <section class="card"><h3>Тесты силы</h3>${tests.length ? `<div class="tw"><table class="t"><tr><th>День</th><th>Стул, раз</th><th>Отжимания</th><th>Планка</th></tr>${tests.map(x => `<tr><td>${cday(x.date)}</td><td>${x.t.chair || '-'}</td><td>${x.t.push || '-'} ${x.t.pushLevel ? '<span class="muted small">' + esc(x.t.pushLevel) + '</span>' : ''}</td><td>${x.t.plank ? x.t.plank + ' с' : '-'} ${x.t.plankLevel ? '<span class="muted small">' + esc(x.t.plankLevel) + '</span>' : ''}</td></tr>`).join('')}</table></div>` : '<p class="empty">Тесты в контрольные дни, раз в две недели. Результаты появятся здесь.</p>'}</section>
   <section class="card"><h3>Замеры</h3>${meas.length ? `<div class="tw"><table class="t"><tr><th>Дата</th><th>Талия</th><th>Бёдра</th></tr>${meas.map(k => `<tr><td>${fmtDate(k)}</td><td>${DATA.days[k].waist ? fmt1(DATA.days[k].waist) : '-'}</td><td>${DATA.days[k].hips ? fmt1(DATA.days[k].hips) : '-'}</td></tr>`).join('')}</table></div>` : ''}
     <div class="fgrid" style="margin-top:10px"><div><label class="f" for="ms-weight">Вес сегодня, кг</label><input id="ms-weight" inputmode="decimal"></div><div><label class="f" for="ms-waist">Талия, см</label><input id="ms-waist" inputmode="decimal"></div><div><label class="f" for="ms-hips">Бёдра, см</label><input id="ms-hips" inputmode="decimal"></div></div>

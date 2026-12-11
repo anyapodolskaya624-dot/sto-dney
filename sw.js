@@ -1,7 +1,7 @@
 // Офлайн-режим: оболочка приложения хранится на телефоне.
 // Страница и настройки открываются сразу из памяти телефона, а свежая версия скачивается в фоне
 // и применяется при следующем открытии. Так приложение не висит на белом или чёрном экране, пока ждёт сеть.
-const V = 'sto-dney-v9';
+const V = 'sto-dney-v10';
 const SHELL = ['./', './index.html', './foods.js', './config.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
