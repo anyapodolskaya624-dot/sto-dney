@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Сто дней</title>
 <meta name="description" content="Челлендж на 100 дней: питание, тренировки и соревнование с подругами.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -78,6 +78,8 @@ textarea{resize:vertical;min-height:90px}
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;max-width:100%;min-height:46px;text-align:left}
 input[type=date]::-webkit-date-and-time-value{text-align:left}
 body{overflow-x:clip}
+/* Экран не масштабируется пальцами и двойным касанием: только прокрутка */
+html,body,*{touch-action:pan-x pan-y}
 .pform{display:flex;flex-direction:column;gap:14px}
 #pr-err:empty{display:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -153,6 +155,39 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-b
 .kline{font-size:13.5px;color:var(--muted);margin-top:12px;font-variant-numeric:tabular-nums}
 .kline b{color:var(--ink)}
 
+/* Fiber card and dashed rings (fiber, weekly macros) */
+.cardh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.cardh h3{margin:0}
+.cardh span{font-size:13px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+.fbc{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;background:var(--field);border-radius:18px;padding:16px}
+.fbc-n{font-family:var(--font-display);font-size:34px;font-weight:700;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.fbc-n span{font-family:var(--font-body);font-size:16px;font-weight:700;color:var(--muted);letter-spacing:0}
+.fbc-t{font-size:13.5px;color:var(--muted);margin-top:10px;overflow-wrap:anywhere}
+.fbc-t b{color:var(--ink);font-weight:700}
+.dring{position:relative;flex:none}
+.dring svg{display:block;width:100%;height:100%}
+.dring line{stroke-linecap:round}
+.dring .off{stroke:var(--line)}
+.dring .on{stroke:var(--accent)}
+.dring .on.cp{stroke:var(--prot)} .dring .on.cf{stroke:var(--fat)} .dring .on.cc{stroke:var(--carb)}
+.dring-c{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center}
+.dring-c b{font-family:var(--font-display);font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.dring svg.leaf{width:32%;height:32%}
+.wrings{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
+.wrings .dring{margin:0 auto}
+.wrings .dring-c b{font-size:13px}
+.wr-l{font-size:12.5px;font-weight:800;margin-top:6px}
+.wr-s{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3;margin-top:2px}
+.wr-s b{color:var(--ink);font-weight:800}
+.src5{display:grid;gap:10px}
+.src5 .row{font-size:14px;gap:8px}
+.src5 .row span:first-child{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.src5 .row span:last-child{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.src5 .mb-track{height:8px;margin-top:5px}
+.mh-sum{text-align:right;font-variant-numeric:tabular-nums;line-height:1.3}
+.mh-sum b{display:block;font-size:14px;color:var(--ink)}
+.meal header .mh-sum span{font-size:12.5px}
+
 /* Workout card */
 .wk{display:flex;flex-direction:column;gap:12px}
 .wk-title{font-family:var(--font-display);font-size:21px;font-weight:700;letter-spacing:-.01em}
@@ -198,6 +233,9 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-b
 
 /* Sheet */
 .scrim{position:fixed;inset:0;background:var(--scrim);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+/* Открыта клавиатура: окно прижато к верхнему краю и занимает место над клавиатурой (размеры ставит fitSheet) */
+.scrim.kb{align-items:flex-start;bottom:auto}
+.scrim.kb .sheet{max-height:100%;height:100%;border-radius:0 0 22px 22px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:16px;animation:none}
 .sheet{background:var(--surface);width:100%;max-width:560px;max-height:92%;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;padding-top:16px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px;animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
 .sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -224,7 +262,7 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-b
 .amt{display:flex;align-items:center;gap:10px}
 .amt input{font-size:24px;font-weight:800;width:140px;text-align:center;font-variant-numeric:tabular-nums}
 .amt span{font-weight:700;color:var(--muted)}
-.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;background:var(--field);border-radius:14px;padding:12px 6px}
+.sum{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;text-align:center;background:var(--field);border-radius:14px;padding:12px 6px}
 .sum b{display:block;font-family:var(--font-display);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
 .sum span{font-size:12px;color:var(--muted);font-weight:700}
 .busy{display:flex;align-items:center;gap:12px;padding:18px 0;color:var(--muted);font-weight:700}
@@ -356,6 +394,10 @@ table.t th{font-size:12px;color:var(--muted);font-weight:800}
 .code{font-family:var(--font-display);font-size:24px;font-weight:700;letter-spacing:.04em}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
 .chk input{width:20px;height:20px;flex:none;margin-top:1px}
+.fbm{border-top:1px solid var(--line);padding:12px 0;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.fbm .row{width:100%;flex-wrap:wrap}
+.fbm p{white-space:pre-wrap;overflow-wrap:anywhere}
+.fbm.new{background:var(--accent-soft);border-radius:12px;padding:12px;border-top:0;margin-top:6px}
 /* Scanner: always a dark camera view, in both themes */
 .scanner{position:fixed;inset:0;z-index:70;background:#000;color:#fff}
 .scanner video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -439,185 +481,186 @@ const ICON = {
 };
 
 /* ---------- reference food base: per 100 g (or 100 ml), carbs as on EU/RU labels ---------- */
+// [название, ккал, белки, жиры, углеводы, порции, 'ml' или '', клетчатка, г]
 const BASE_RAW = [
-['Гречка (сухая крупа)',308,12.6,3.3,57.1,'порция 60 г:60'],
-['Гречка варёная',110,4.2,1.1,21.3,'порция:150'],
-['Рис белый (сухой)',344,6.7,0.7,78.9,'порция 60 г:60'],
-['Рис белый варёный',116,2.2,0.5,24.9,'порция:150'],
-['Рис бурый (сухой)',337,7.4,1.8,72.9,'порция 60 г:60'],
-['Овсяные хлопья (сухие)',352,12.3,6.2,61.8,'порция:40|1 ст. л.:10'],
-['Овсяная каша на воде',88,3,1.7,15,'тарелка:250'],
-['Макароны (сухие, твёрдые сорта)',350,12.5,1.5,71,'порция:80'],
-['Макароны варёные',130,4.5,0.6,26,'порция:180'],
-['Булгур (сухой)',345,12.3,1.3,68,'порция 60 г:60'],
-['Булгур варёный',83,3.1,0.2,18.6,'порция:150'],
-['Пшено (сухое)',348,11.5,3.3,66.5,'порция 60 г:60'],
-['Киноа (сухая)',368,14.1,6.1,57.2,'порция 60 г:60'],
-['Кускус (сухой)',376,12.8,0.6,77.4,'порция 60 г:60'],
-['Картофель сырой',77,2,0.4,16.3,'1 шт:100'],
-['Картофель варёный',82,2,0.4,16.7,'1 шт:100|порция:200'],
-['Картофельное пюре',106,2.5,4.2,14.5,'порция:200'],
-['Картофель жареный',192,2.8,9.5,23.4,'порция:150'],
-['Картофель фри',312,3.4,15,41,'малая:80|средняя:115|большая:150'],
-['Батат',86,1.6,0.1,20,'1 шт:200'],
-['Хлеб белый (батон)',262,7.5,2.9,51.4,'1 ломтик:30'],
-['Хлеб ржаной (бородинский)',208,6.8,1.3,40.7,'1 ломтик:30'],
-['Хлеб цельнозерновой',247,13,3.4,41,'1 ломтик:35'],
-['Лаваш тонкий',275,9.1,1.2,56.2,'1 лист:80'],
-['Хлебцы цельнозерновые',320,11,2.5,62,'1 шт:10'],
-['Круассан',406,8.2,21,45.8,'1 шт:60'],
-['Куриная грудка (филе) сырая',113,23.6,1.9,0.4,'1 филе:200'],
-['Куриная грудка варёная или запечённая',155,30,3.6,0,'порция:120'],
-['Куриное бедро без кожи (сырое)',125,20,5,0,'1 шт:100'],
-['Куриное бедро с кожей (сырое)',211,17.3,15.3,0,'1 шт:130'],
-['Куриная голень с кожей (сырая)',161,18,9.8,0,'1 шт:100'],
-['Индейка, филе (сырое)',112,24,1.5,0,'порция:150'],
-['Фарш куриный',143,17.4,8.1,0,''],
-['Фарш говяжий 15%',212,18.6,15,0,''],
-['Фарш свино-говяжий',263,17,21.5,0,''],
-['Говядина постная (сырая)',150,21,7.4,0,'порция:150'],
-['Свинина, вырезка (сырая)',120,21,3.5,0,'порция:150'],
-['Свинина, шейка (сырая)',265,16,22,0,'порция:150'],
-['Печень говяжья',127,17.9,3.7,5.3,''],
-['Печень куриная',137,20.4,5.9,0.7,''],
-['Котлета куриная жареная',200,18,12,5,'1 шт:80'],
-['Котлета мясная домашняя',250,15,18,8,'1 шт:80'],
-['Колбаса варёная (докторская)',257,12.8,22.2,1.5,'1 ломтик:20'],
-['Сосиски молочные',266,11,23.9,1.6,'1 шт:50'],
-['Ветчина, нарезка постная',120,19,4.5,1,'1 ломтик:15'],
-['Колбаса копчёная (сервелат)',461,24,40.5,0.2,'1 ломтик:10'],
-['Бекон сырой',460,12,45,0,'1 полоска:15'],
-['Лосось, сёмга (сырая)',205,20,13.5,0,'стейк:150'],
-['Треска',78,17.7,0.7,0,'филе:150'],
-['Минтай',72,15.9,0.9,0,'филе:150'],
-['Скумбрия',200,18.6,13.9,0,''],
-['Сельдь солёная',217,19.8,15.4,0,'кусочек:30'],
-['Сельдь малосольная (харинг)',208,15,16.5,0,'1 шт:85'],
-['Тунец в собственном соку',105,24,1,0,'банка без жидкости:120'],
-['Тунец в масле (без масла)',190,26,9.5,0,''],
-['Креветки варёные очищенные',95,20,1.5,0,'порция:100'],
-['Крабовые палочки',95,7,1.5,13.5,'1 шт:17'],
-['Яйцо куриное',157,12.7,11.5,0.7,'1 шт M:50|1 шт L:60'],
-['Яичный белок',48,11.1,0,0.7,'1 белок:33'],
-['Омлет (яйца с молоком)',184,9.6,15.4,1.9,'из 2 яиц:130'],
-['Молоко 1,5%',44,2.8,1.5,4.7,'стакан:250','ml'],
-['Молоко 2,5%',52,2.8,2.5,4.7,'стакан:250','ml'],
-['Молоко 3,2%',59,2.9,3.2,4.7,'стакан:250','ml'],
-['Кефир 1%',38,3,1,4,'стакан:250','ml'],
-['Кефир 2,5%',51,2.9,2.5,4,'стакан:250','ml'],
-['Творог 0-1%',75,16.5,0.6,1.6,'пачка:180'],
-['Творог 5%',121,17.2,5,1.8,'пачка:180'],
-['Творог 9%',157,16.7,9,2,'пачка:180'],
-['Кварк обезжиренный (kwark)',60,10,0.2,4,'порция:150'],
-['Скир натуральный',63,11,0.2,4,'порция:150'],
-['Греческий йогурт 2%',73,10,2,3.5,'порция:150'],
-['Йогурт греческого типа 10%',121,4.4,10,3.6,'порция:150'],
-['Йогурт натуральный 2,5%',60,4.3,2.5,4.7,'стакан:150'],
-['Йогурт фруктовый 2,5%',85,3,2.5,12.5,'стаканчик:125'],
-['Сметана 15%',160,2.6,15,3,'1 ст. л.:20'],
-['Сметана 20%',206,2.5,20,3.4,'1 ст. л.:20'],
-['Сливки 10%',118,3,10,4,'1 ст. л.:15','ml'],
-['Сыр гауда (твёрдый)',356,25,27.5,0,'1 ломтик:20'],
-['Сыр облегчённый 30+',285,30,18,0,'1 ломтик:20'],
-['Моцарелла',251,18,19.5,1,'шарик:125'],
-['Фета, брынза',264,14.2,21.3,4.1,'кубик:30'],
-['Масло сливочное 82%',748,0.5,82.5,0.8,'1 ч. л.:5|на бутерброд:10'],
-['Масло оливковое',898,0,99.8,0,'1 ч. л.:5|1 ст. л.:14'],
-['Масло подсолнечное',899,0,99.9,0,'1 ч. л.:5|1 ст. л.:14'],
-['Арахис',580,26,49,9,'горсть:30'],
-['Арахисовая паста 100%',615,25,50,12,'1 ч. л.:10|1 ст. л.:20'],
-['Миндаль',610,21,52,7,'горсть:30'],
-['Грецкий орех',680,15,65,7,'горсть:30'],
-['Кешью',600,18,46,27,'горсть:30'],
-['Фундук',650,15,61,9.4,'горсть:30'],
-['Семечки подсолнечника очищенные',600,21,51,11,'горсть:30'],
-['Семена чиа',450,20,31,6,'1 ст. л.:12'],
-['Огурец',15,0.8,0.1,2.8,'1 шт:120'],
-['Помидор',20,1.1,0.2,3.8,'1 шт:120'],
-['Помидоры черри',24,1.1,0.2,4.2,'5 шт:75'],
-['Перец болгарский',27,1.3,0.1,5.3,'1 шт:150'],
-['Морковь',35,1.3,0.1,6.9,'1 шт:80'],
-['Капуста белокочанная',27,1.8,0.1,4.7,''],
-['Брокколи',34,2.8,0.4,4.4,'порция:150'],
-['Цветная капуста',30,2.5,0.3,4.5,'порция:150'],
-['Кабачок',24,0.6,0.3,4.6,'1 шт:250'],
-['Баклажан',24,1.2,0.1,4.5,'1 шт:250'],
-['Лук репчатый',41,1.4,0.2,8.2,'1 шт:80'],
-['Шпинат',22,2.9,0.3,2,'горсть:30'],
-['Салат листовой',14,1.2,0.2,1.8,'порция:50'],
-['Свёкла варёная',49,1.8,0.2,9.8,'1 шт:150'],
-['Шампиньоны',27,4.3,1,0.1,'1 шт:20'],
-['Фасоль стручковая',24,2,0.2,3.6,'порция:150'],
-['Горошек зелёный (замороженный)',72,5,0.4,11.7,'порция:80'],
-['Кукуруза консервированная',80,2.9,1.2,13,'1 ст. л.:30'],
-['Авокадо',160,2,14.7,1.8,'половина:70'],
-['Капуста квашеная',20,1.8,0.1,3,'порция:100'],
-['Огурцы солёные',12,0.8,0.1,1.7,'1 шт:60'],
-['Яблоко',47,0.4,0.4,9.8,'1 шт:180'],
-['Банан',96,1.5,0.5,21.8,'1 шт без кожуры:120'],
-['Апельсин',43,0.9,0.2,8.1,'1 шт без кожуры:150'],
-['Мандарин',38,0.8,0.2,7.5,'1 шт без кожуры:60'],
-['Груша',47,0.4,0.3,10.3,'1 шт:170'],
-['Киви',47,0.8,0.4,8.1,'1 шт:75'],
-['Виноград',72,0.6,0.6,15.4,'гроздь:150'],
-['Клубника',33,0.7,0.3,6.5,'горсть:100'],
-['Черника',57,0.7,0.3,12.1,'горсть:80'],
-['Малина',46,0.8,0.5,8.3,'горсть:80'],
-['Хурма',67,0.5,0.4,15.3,'1 шт:200'],
-['Гранат (зёрна)',72,0.7,0.6,14.5,'зёрна 1 шт:150'],
-['Ананас',52,0.4,0.2,10.6,'кольцо:80'],
-['Арбуз',27,0.6,0.1,5.8,'ломоть:300'],
-['Финики сушёные',282,2.5,0.4,66.5,'1 шт:8'],
-['Курага',232,5.2,0.3,51,'1 шт:6'],
-['Изюм',299,3.1,0.5,71,'1 ст. л.:15'],
-['Чернослив',240,2.2,0.4,57.5,'1 шт:8'],
-['Чечевица красная (сухая)',330,24,1.5,50,'порция 60 г:60'],
-['Чечевица варёная',105,9,0.4,12.5,'порция:150'],
-['Нут консервированный или варёный',135,8,2.6,17,'порция:120'],
-['Фасоль красная консервированная',100,7,0.5,13.5,'банка без жидкости:250'],
-['Тофу твёрдый',125,13,7.5,1.5,'порция:100'],
-['Хумус',280,7,24,9,'1 ст. л.:25'],
-['Борщ с мясом',55,3,2.5,5,'тарелка:300'],
-['Суп куриный с лапшой',45,3,1.5,5,'тарелка:300'],
-['Плов с курицей',170,8,6.5,20,'порция:250'],
-['Пельмени',260,11,12.5,27,'15 шт:180'],
-['Блины на молоке',233,6.1,12.3,26,'1 шт:50'],
-['Сырники',220,15,10,17,'1 шт:60'],
-['Салат оливье',198,5,16.5,7.5,'порция:150'],
-['Пицца маргарита',250,11,9.5,30,'кусок:100'],
-['Шаурма с курицей',220,11,11,20,'порция:350'],
-['Бургер (фастфуд)',250,12.5,11,25,'бургер:200'],
-['Майонез 67%',620,0.3,67,3,'1 ч. л.:7|1 ст. л.:15'],
-['Кетчуп',102,1.2,0.1,23,'1 ст. л.:15'],
-['Соевый соус',60,8,0,6.5,'1 ст. л.:16','ml'],
-['Мёд',320,0.4,0,80,'1 ч. л.:7|1 ст. л.:21'],
-['Сахар',399,0,0,99.8,'1 ч. л.:5'],
-['Шоколад горький 70%',580,8.5,43,33,'1 долька:4|ряд из 4 долек:17'],
-['Шоколад молочный',535,7.7,30,59,'1 долька:4|ряд из 4 долек:17'],
-['Печенье овсяное',437,6.5,14.4,71.8,'1 шт:15'],
-['Печенье песочное',480,6,22,65,'1 шт:10'],
-['Строопвафель',456,3.6,18,70,'1 шт:30'],
-['Вафли',520,3.5,28,64,'1 шт:15'],
-['Зефир',326,0.8,0,79.8,'1 шт:35'],
-['Мороженое пломбир',232,3.2,15,20.8,'стаканчик:80'],
-['Чипсы картофельные',536,6,34,50,'горсть:30'],
-['Кофе чёрный (американо)',2,0.1,0,0.3,'чашка:200','ml'],
-['Капучино (молоко 3,2%)',40,2,2.1,3.1,'чашка:250','ml'],
-['Латте (молоко 3,2%)',52,2.6,2.7,4,'стакан:300','ml'],
-['Чай без сахара',1,0,0,0.2,'чашка:250','ml'],
-['Сок апельсиновый',45,0.7,0.2,10,'стакан:250','ml'],
-['Кола',42,0,0,10.6,'банка:330','ml'],
-['Кола без сахара',0.3,0,0,0,'банка:330','ml'],
-['Пиво светлое',43,0.5,0,3.6,'бокал:500','ml'],
-['Вино сухое красное',76,0.1,0,2.6,'бокал:150','ml'],
-['Вино сухое белое',72,0.1,0,2.6,'бокал:150','ml'],
-['Вино полусладкое',88,0.2,0,4,'бокал:150','ml'],
-['Молоко овсяное',46,1,1.5,6.6,'стакан:250','ml'],
-['Молоко соевое без сахара',33,3.3,1.8,0.2,'стакан:250','ml'],
-['Протеин сывороточный (порошок)',386,75,6,8,'мерная ложка:30']
+['Гречка (сухая крупа)',308,12.6,3.3,57.1,'порция 60 г:60','',10],
+['Гречка варёная',110,4.2,1.1,21.3,'порция:150','',2.7],
+['Рис белый (сухой)',344,6.7,0.7,78.9,'порция 60 г:60','',1.3],
+['Рис белый варёный',116,2.2,0.5,24.9,'порция:150','',0.4],
+['Рис бурый (сухой)',337,7.4,1.8,72.9,'порция 60 г:60','',3.5],
+['Овсяные хлопья (сухие)',352,12.3,6.2,61.8,'порция:40|1 ст. л.:10','',10],
+['Овсяная каша на воде',88,3,1.7,15,'тарелка:250','',1.7],
+['Макароны (сухие, твёрдые сорта)',350,12.5,1.5,71,'порция:80','',3],
+['Макароны варёные',130,4.5,0.6,26,'порция:180','',1.8],
+['Булгур (сухой)',345,12.3,1.3,68,'порция 60 г:60','',12.5],
+['Булгур варёный',83,3.1,0.2,18.6,'порция:150','',4.5],
+['Пшено (сухое)',348,11.5,3.3,66.5,'порция 60 г:60','',8.5],
+['Киноа (сухая)',368,14.1,6.1,57.2,'порция 60 г:60','',7],
+['Кускус (сухой)',376,12.8,0.6,77.4,'порция 60 г:60','',5],
+['Картофель сырой',77,2,0.4,16.3,'1 шт:100','',2.1],
+['Картофель варёный',82,2,0.4,16.7,'1 шт:100|порция:200','',1.8],
+['Картофельное пюре',106,2.5,4.2,14.5,'порция:200','',1.5],
+['Картофель жареный',192,2.8,9.5,23.4,'порция:150','',2.6],
+['Картофель фри',312,3.4,15,41,'малая:80|средняя:115|большая:150','',3.5],
+['Батат',86,1.6,0.1,20,'1 шт:200','',3],
+['Хлеб белый (батон)',262,7.5,2.9,51.4,'1 ломтик:30','',2.5],
+['Хлеб ржаной (бородинский)',208,6.8,1.3,40.7,'1 ломтик:30','',6],
+['Хлеб цельнозерновой',247,13,3.4,41,'1 ломтик:35','',7],
+['Лаваш тонкий',275,9.1,1.2,56.2,'1 лист:80','',2.2],
+['Хлебцы цельнозерновые',320,11,2.5,62,'1 шт:10','',10],
+['Круассан',406,8.2,21,45.8,'1 шт:60','',2.6],
+['Куриная грудка (филе) сырая',113,23.6,1.9,0.4,'1 филе:200','',0],
+['Куриная грудка варёная или запечённая',155,30,3.6,0,'порция:120','',0],
+['Куриное бедро без кожи (сырое)',125,20,5,0,'1 шт:100','',0],
+['Куриное бедро с кожей (сырое)',211,17.3,15.3,0,'1 шт:130','',0],
+['Куриная голень с кожей (сырая)',161,18,9.8,0,'1 шт:100','',0],
+['Индейка, филе (сырое)',112,24,1.5,0,'порция:150','',0],
+['Фарш куриный',143,17.4,8.1,0,'','',0],
+['Фарш говяжий 15%',212,18.6,15,0,'','',0],
+['Фарш свино-говяжий',263,17,21.5,0,'','',0],
+['Говядина постная (сырая)',150,21,7.4,0,'порция:150','',0],
+['Свинина, вырезка (сырая)',120,21,3.5,0,'порция:150','',0],
+['Свинина, шейка (сырая)',265,16,22,0,'порция:150','',0],
+['Печень говяжья',127,17.9,3.7,5.3,'','',0],
+['Печень куриная',137,20.4,5.9,0.7,'','',0],
+['Котлета куриная жареная',200,18,12,5,'1 шт:80','',0.5],
+['Котлета мясная домашняя',250,15,18,8,'1 шт:80','',0.6],
+['Колбаса варёная (докторская)',257,12.8,22.2,1.5,'1 ломтик:20','',0],
+['Сосиски молочные',266,11,23.9,1.6,'1 шт:50','',0],
+['Ветчина, нарезка постная',120,19,4.5,1,'1 ломтик:15','',0],
+['Колбаса копчёная (сервелат)',461,24,40.5,0.2,'1 ломтик:10','',0],
+['Бекон сырой',460,12,45,0,'1 полоска:15','',0],
+['Лосось, сёмга (сырая)',205,20,13.5,0,'стейк:150','',0],
+['Треска',78,17.7,0.7,0,'филе:150','',0],
+['Минтай',72,15.9,0.9,0,'филе:150','',0],
+['Скумбрия',200,18.6,13.9,0,'','',0],
+['Сельдь солёная',217,19.8,15.4,0,'кусочек:30','',0],
+['Сельдь малосольная (харинг)',208,15,16.5,0,'1 шт:85','',0],
+['Тунец в собственном соку',105,24,1,0,'банка без жидкости:120','',0],
+['Тунец в масле (без масла)',190,26,9.5,0,'','',0],
+['Креветки варёные очищенные',95,20,1.5,0,'порция:100','',0],
+['Крабовые палочки',95,7,1.5,13.5,'1 шт:17','',0],
+['Яйцо куриное',157,12.7,11.5,0.7,'1 шт M:50|1 шт L:60','',0],
+['Яичный белок',48,11.1,0,0.7,'1 белок:33','',0],
+['Омлет (яйца с молоком)',184,9.6,15.4,1.9,'из 2 яиц:130','',0],
+['Молоко 1,5%',44,2.8,1.5,4.7,'стакан:250','ml',0],
+['Молоко 2,5%',52,2.8,2.5,4.7,'стакан:250','ml',0],
+['Молоко 3,2%',59,2.9,3.2,4.7,'стакан:250','ml',0],
+['Кефир 1%',38,3,1,4,'стакан:250','ml',0],
+['Кефир 2,5%',51,2.9,2.5,4,'стакан:250','ml',0],
+['Творог 0-1%',75,16.5,0.6,1.6,'пачка:180','',0],
+['Творог 5%',121,17.2,5,1.8,'пачка:180','',0],
+['Творог 9%',157,16.7,9,2,'пачка:180','',0],
+['Кварк обезжиренный (kwark)',60,10,0.2,4,'порция:150','',0],
+['Скир натуральный',63,11,0.2,4,'порция:150','',0],
+['Греческий йогурт 2%',73,10,2,3.5,'порция:150','',0],
+['Йогурт греческого типа 10%',121,4.4,10,3.6,'порция:150','',0],
+['Йогурт натуральный 2,5%',60,4.3,2.5,4.7,'стакан:150','',0],
+['Йогурт фруктовый 2,5%',85,3,2.5,12.5,'стаканчик:125','',0.3],
+['Сметана 15%',160,2.6,15,3,'1 ст. л.:20','',0],
+['Сметана 20%',206,2.5,20,3.4,'1 ст. л.:20','',0],
+['Сливки 10%',118,3,10,4,'1 ст. л.:15','ml',0],
+['Сыр гауда (твёрдый)',356,25,27.5,0,'1 ломтик:20','',0],
+['Сыр облегчённый 30+',285,30,18,0,'1 ломтик:20','',0],
+['Моцарелла',251,18,19.5,1,'шарик:125','',0],
+['Фета, брынза',264,14.2,21.3,4.1,'кубик:30','',0],
+['Масло сливочное 82%',748,0.5,82.5,0.8,'1 ч. л.:5|на бутерброд:10','',0],
+['Масло оливковое',898,0,99.8,0,'1 ч. л.:5|1 ст. л.:14','',0],
+['Масло подсолнечное',899,0,99.9,0,'1 ч. л.:5|1 ст. л.:14','',0],
+['Арахис',580,26,49,9,'горсть:30','',8.5],
+['Арахисовая паста 100%',615,25,50,12,'1 ч. л.:10|1 ст. л.:20','',6],
+['Миндаль',610,21,52,7,'горсть:30','',12.5],
+['Грецкий орех',680,15,65,7,'горсть:30','',6.7],
+['Кешью',600,18,46,27,'горсть:30','',3.3],
+['Фундук',650,15,61,9.4,'горсть:30','',9.7],
+['Семечки подсолнечника очищенные',600,21,51,11,'горсть:30','',8.6],
+['Семена чиа',450,20,31,6,'1 ст. л.:12','',34],
+['Огурец',15,0.8,0.1,2.8,'1 шт:120','',0.5],
+['Помидор',20,1.1,0.2,3.8,'1 шт:120','',1.2],
+['Помидоры черри',24,1.1,0.2,4.2,'5 шт:75','',1.3],
+['Перец болгарский',27,1.3,0.1,5.3,'1 шт:150','',1.8],
+['Морковь',35,1.3,0.1,6.9,'1 шт:80','',2.8],
+['Капуста белокочанная',27,1.8,0.1,4.7,'','',2.5],
+['Брокколи',34,2.8,0.4,4.4,'порция:150','',2.6],
+['Цветная капуста',30,2.5,0.3,4.5,'порция:150','',2],
+['Кабачок',24,0.6,0.3,4.6,'1 шт:250','',1],
+['Баклажан',24,1.2,0.1,4.5,'1 шт:250','',3],
+['Лук репчатый',41,1.4,0.2,8.2,'1 шт:80','',1.7],
+['Шпинат',22,2.9,0.3,2,'горсть:30','',2.2],
+['Салат листовой',14,1.2,0.2,1.8,'порция:50','',1.3],
+['Свёкла варёная',49,1.8,0.2,9.8,'1 шт:150','',2],
+['Шампиньоны',27,4.3,1,0.1,'1 шт:20','',1],
+['Фасоль стручковая',24,2,0.2,3.6,'порция:150','',2.7],
+['Горошек зелёный (замороженный)',72,5,0.4,11.7,'порция:80','',5],
+['Кукуруза консервированная',80,2.9,1.2,13,'1 ст. л.:30','',2.5],
+['Авокадо',160,2,14.7,1.8,'половина:70','',6.7],
+['Капуста квашеная',20,1.8,0.1,3,'порция:100','',2.9],
+['Огурцы солёные',12,0.8,0.1,1.7,'1 шт:60','',1],
+['Яблоко',47,0.4,0.4,9.8,'1 шт:180','',2.4],
+['Банан',96,1.5,0.5,21.8,'1 шт без кожуры:120','',2.6],
+['Апельсин',43,0.9,0.2,8.1,'1 шт без кожуры:150','',2.4],
+['Мандарин',38,0.8,0.2,7.5,'1 шт без кожуры:60','',1.8],
+['Груша',47,0.4,0.3,10.3,'1 шт:170','',3.1],
+['Киви',47,0.8,0.4,8.1,'1 шт:75','',3],
+['Виноград',72,0.6,0.6,15.4,'гроздь:150','',0.9],
+['Клубника',33,0.7,0.3,6.5,'горсть:100','',2],
+['Черника',57,0.7,0.3,12.1,'горсть:80','',2.4],
+['Малина',46,0.8,0.5,8.3,'горсть:80','',6.5],
+['Хурма',67,0.5,0.4,15.3,'1 шт:200','',3.6],
+['Гранат (зёрна)',72,0.7,0.6,14.5,'зёрна 1 шт:150','',4],
+['Ананас',52,0.4,0.2,10.6,'кольцо:80','',1.4],
+['Арбуз',27,0.6,0.1,5.8,'ломоть:300','',0.4],
+['Финики сушёные',282,2.5,0.4,66.5,'1 шт:8','',8],
+['Курага',232,5.2,0.3,51,'1 шт:6','',7.3],
+['Изюм',299,3.1,0.5,71,'1 ст. л.:15','',3.7],
+['Чернослив',240,2.2,0.4,57.5,'1 шт:8','',7.1],
+['Чечевица красная (сухая)',330,24,1.5,50,'порция 60 г:60','',11],
+['Чечевица варёная',105,9,0.4,12.5,'порция:150','',7.9],
+['Нут консервированный или варёный',135,8,2.6,17,'порция:120','',7.6],
+['Фасоль красная консервированная',100,7,0.5,13.5,'банка без жидкости:250','',6],
+['Тофу твёрдый',125,13,7.5,1.5,'порция:100','',2],
+['Хумус',280,7,24,9,'1 ст. л.:25','',6],
+['Борщ с мясом',55,3,2.5,5,'тарелка:300','',1.2],
+['Суп куриный с лапшой',45,3,1.5,5,'тарелка:300','',0.5],
+['Плов с курицей',170,8,6.5,20,'порция:250','',1],
+['Пельмени',260,11,12.5,27,'15 шт:180','',1.3],
+['Блины на молоке',233,6.1,12.3,26,'1 шт:50','',0.7],
+['Сырники',220,15,10,17,'1 шт:60','',0.4],
+['Салат оливье',198,5,16.5,7.5,'порция:150','',1.5],
+['Пицца маргарита',250,11,9.5,30,'кусок:100','',2],
+['Шаурма с курицей',220,11,11,20,'порция:350','',1.5],
+['Бургер (фастфуд)',250,12.5,11,25,'бургер:200','',1.3],
+['Майонез 67%',620,0.3,67,3,'1 ч. л.:7|1 ст. л.:15','',0],
+['Кетчуп',102,1.2,0.1,23,'1 ст. л.:15','',0.3],
+['Соевый соус',60,8,0,6.5,'1 ст. л.:16','ml',0.8],
+['Мёд',320,0.4,0,80,'1 ч. л.:7|1 ст. л.:21','',0.2],
+['Сахар',399,0,0,99.8,'1 ч. л.:5','',0],
+['Шоколад горький 70%',580,8.5,43,33,'1 долька:4|ряд из 4 долек:17','',11],
+['Шоколад молочный',535,7.7,30,59,'1 долька:4|ряд из 4 долек:17','',3],
+['Печенье овсяное',437,6.5,14.4,71.8,'1 шт:15','',2.5],
+['Печенье песочное',480,6,22,65,'1 шт:10','',1.5],
+['Строопвафель',456,3.6,18,70,'1 шт:30','',1],
+['Вафли',520,3.5,28,64,'1 шт:15','',1.2],
+['Зефир',326,0.8,0,79.8,'1 шт:35','',0],
+['Мороженое пломбир',232,3.2,15,20.8,'стаканчик:80','',0],
+['Чипсы картофельные',536,6,34,50,'горсть:30','',4],
+['Кофе чёрный (американо)',2,0.1,0,0.3,'чашка:200','ml',0],
+['Капучино (молоко 3,2%)',40,2,2.1,3.1,'чашка:250','ml',0],
+['Латте (молоко 3,2%)',52,2.6,2.7,4,'стакан:300','ml',0],
+['Чай без сахара',1,0,0,0.2,'чашка:250','ml',0],
+['Сок апельсиновый',45,0.7,0.2,10,'стакан:250','ml',0.2],
+['Кола',42,0,0,10.6,'банка:330','ml',0],
+['Кола без сахара',0.3,0,0,0,'банка:330','ml',0],
+['Пиво светлое',43,0.5,0,3.6,'бокал:500','ml',0],
+['Вино сухое красное',76,0.1,0,2.6,'бокал:150','ml',0],
+['Вино сухое белое',72,0.1,0,2.6,'бокал:150','ml',0],
+['Вино полусладкое',88,0.2,0,4,'бокал:150','ml',0],
+['Молоко овсяное',46,1,1.5,6.6,'стакан:250','ml',0.8],
+['Молоко соевое без сахара',33,3.3,1.8,0.2,'стакан:250','ml',0.5],
+['Протеин сывороточный (порошок)',386,75,6,8,'мерная ложка:30','',0]
 ];
 const BASE = BASE_RAW.concat(window.FOODS_EXTRA || []).map((r, i) => ({
-  key:'b' + i, name:r[0], kcal:r[1], p:r[2], f:r[3], c:r[4], unit:r[6] || 'g', src:'base',
+  key:'b' + i, name:r[0], kcal:r[1], p:r[2], f:r[3], c:r[4], unit:r[6] || 'g', src:'base', fb:typeof r[7] === 'number' ? r[7] : undefined,
   portions:(r[5] || '').split('|').filter(Boolean).map(x => { const k = x.lastIndexOf(':'); return {n:x.slice(0,k), g:Number(x.slice(k+1))}; }),
   _n: norm(r[0])
 }));
@@ -934,8 +977,20 @@ async function initBackend(){
   // а облако догоняет в фоне. Медленная сеть или зависший вход больше не оставляют пустой экран.
   let session = null, slow = false;
   const sp = SB.auth.getSession();
-  try { const r = await withTimeout(sp, 6000); session = r && r.data && r.data.session; } catch(e){ slow = !!(e && e.message === 'timeout'); }
   const hasLocal = !!(S.localUid && DATA.meta.profile);
+  // На телефоне уже есть дневник этого аккаунта: открываемся сразу, вход проверяется в фоне.
+  // Раньше здесь ждали облако до 6 секунд (оно обновляет пропуск входа раз в час), отсюда долгий белый или чёрный экран.
+  if (hasLocal){
+    S.uid = S.localUid;
+    sp.then(async r => {
+      const s = r && r.data && r.data.session;
+      if (s){ if (s.user.id === S.localUid){ S.email = s.user.email || ''; await onSignedIn(s.user); } else await onSignedIn(s.user); scheduleRender(); }
+      else if (!(r && r.error) && navigator.onLine !== false){ S.uid = null; scheduleRender(); } // вышли из аккаунта - показать вход
+      else setSync('offline'); // облако не ответило: работаем с тем, что на телефоне
+    }).catch(() => { setSync('offline'); });
+    return;
+  }
+  try { const r = await withTimeout(sp, 6000); session = r && r.data && r.data.session; } catch(e){ slow = !!(e && e.message === 'timeout'); }
   if (session){
     if (hasLocal && S.localUid === session.user.id){ S.uid = session.user.id; S.email = session.user.email || ''; onSignedIn(session.user).then(scheduleRender, () => {}); }
     else await onSignedIn(session.user);
@@ -967,16 +1022,50 @@ function calc(p, w){
   const own = p.customKcal > 0;
   const kcal = own ? Math.round(p.customKcal) : formula;
   const ref = (p.goal && p.goal < w) ? p.goal : w;
-  const prot = Math.round(1.6 * ref / 5) * 5;
-  const fat = Math.round(kcal * 0.30 / 9);
-  const carb = Math.max(0, Math.round((kcal - prot * 4 - fat * 9) / 4));
-  return {bmr:Math.round(bmr), tdee:Math.round(tdee), kcal, formula, own, floor, prot, fat, carb, pct:Math.round(pct * 100), floorHit:!own && raw < floor, water:Math.max(6, Math.round(w * 30 / 250)), weekly:(tdee - kcal) * 7 / 7700, w};
+  // Своя норма белков, жиров, углеводов: вписанное число берётся как есть, пустое поле считается по формуле.
+  const prot = p.customP > 0 ? Math.round(p.customP) : Math.round(1.6 * ref / 5) * 5;
+  const fat = p.customF > 0 ? Math.round(p.customF) : Math.round(kcal * 0.30 / 9);
+  const carb = p.customC > 0 ? Math.round(p.customC) : Math.max(0, Math.round((kcal - prot * 4 - fat * 9) / 4));
+  const ownMacros = p.customP > 0 || p.customF > 0 || p.customC > 0;
+  const fib = Math.round(kcal * 14 / 1000); // клетчатка: 14 г на каждые 1000 ккал
+  return {bmr:Math.round(bmr), tdee:Math.round(tdee), kcal, formula, own, floor, prot, fat, carb, fib, ownMacros, macroKcal:prot * 4 + fat * 9 + carb * 4, pct:Math.round(pct * 100), floorHit:!own && raw < floor, water:Math.max(6, Math.round(w * 30 / 250)), weekly:(tdee - kcal) * 7 / 7700, w};
+}
+// Если своя норма БЖУ не сходится с нормой калорий: что лучше подставить. Белок и жиры оставляем, углеводы подгоняем.
+function macroHint(t){
+  if (!t.ownMacros || Math.abs(t.macroKcal - t.kcal) <= Math.max(60, t.kcal * 0.08)) return null;
+  let p = t.prot, f = t.fat, c = Math.round((t.kcal - p * 4 - f * 9) / 4);
+  if (c < 50){ f = Math.round(t.kcal * 0.30 / 9); c = Math.round((t.kcal - p * 4 - f * 9) / 4); }
+  if (c < 0){ p = Math.round(t.kcal * 0.30 / 4); c = Math.round((t.kcal - p * 4 - f * 9) / 4); }
+  return {p, f, c:Math.max(0, c)};
 }
 function weightSeries(){ return Object.keys(DATA.days).sort().filter(k => DATA.days[k] && DATA.days[k].weight > 0).map(k => ({date:k, kg:DATA.days[k].weight})); }
 function avgAround(series, endDate){ const from = addDays(endDate, -6); const r = series.filter(x => x.date >= from && x.date <= endDate); return r.length ? r.reduce((a, b) => a + b.kg, 0) / r.length : null; }
 function currentWeight(){ const ws = weightSeries(); if (!ws.length) return S.profile && S.profile.weight; return avgAround(ws, ws[ws.length - 1].date); }
 function dayKcal(d){ return d && d.entries ? d.entries.reduce((a, e) => a + e.k * e.g / 100, 0) : 0; }
 function dayMacros(d){ const o = {k:0, p:0, f:0, c:0}; (d && d.entries || []).forEach(e => { const m = e.g / 100; o.k += e.k * m; o.p += e.p * m; o.f += e.f * m; o.c += e.c * m; }); return o; }
+/* ---------- клетчатка ---------- */
+// У записи клетчатка на 100 г - поле fb. У старых записей его нет: ищем по встроенной базе (по названию) или по штрихкоду в базе магазинов.
+let BASE_FB = null;
+function entryFb(e){
+  if (typeof e.fb === 'number') return e.fb;
+  if (e.src === 'base'){ if (!BASE_FB){ BASE_FB = new Map(); BASE.forEach(b => { if (typeof b.fb === 'number') BASE_FB.set(b.name, b.fb); }); } if (BASE_FB.has(e.name)) return BASE_FB.get(e.name); }
+  if (e.src === 'off' && e.code && RU.byCode){ const r = RU.byCode.get(normCode(e.code)); if (r && typeof r.fb === 'number') return r.fb; }
+  return null;
+}
+// Клетчатка за день: сколько граммов, есть ли продукты без данных (тогда цифра примерная) и кто дал больше всего.
+function dayFiber(d){
+  const o = {g:0, approx:false, top:[]}, by = new Map();
+  (d && d.entries || []).forEach(e => {
+    const fb = entryFb(e);
+    if (fb == null){ if (e.k > 0) o.approx = true; return; }
+    if (e.fbp) o.approx = true;
+    const g = fb * e.g / 100; o.g += g;
+    if (g > 0) by.set(e.name, (by.get(e.name) || 0) + g);
+  });
+  o.top = Array.from(by.entries()).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([name, g]) => ({name, g}));
+  return o;
+}
+const fmtFb = (g, approx) => (approx ? '~' : '') + (g < 10 ? fmt1(g) : String(Math.round(g)));
 const cday = date => diffDays(S.profile.start, date) + 1;
 function foodLogged(d){ return dayKcal(d) >= 0.5 * S.T.kcal; }
 function dayStatus(date){ const d = DATA.days[date]; if (!d) return 'miss'; const w = !!workoutLevel(d), f = foodLogged(d); return w && f ? 'done' : (w || f) ? 'half' : 'miss'; }
@@ -1021,6 +1110,8 @@ function toast(msg){ const r = $('#toast-root'); r.innerHTML = '<div class="toas
 /* ---------- onboarding / profile ---------- */
 function profileForm(p){
   p = p || {};
+  const ownM = p.customP > 0 || p.customF > 0 || p.customC > 0;
+  let pre = null; try { if (p.weight) pre = calc(Object.assign({}, p, {customP:null, customF:null, customC:null}), currentWeight()); } catch(e){}
   const sel = (v, cur) => String(v) === String(cur) ? ' selected' : '';
   return `<div class="pform"><div class="fgrid">
     <div class="full"><label class="f" for="pr-sex">Пол (нужен для формулы обмена)</label>
@@ -1044,6 +1135,12 @@ function profileForm(p){
     <div class="full"><label class="f" for="pr-start">Первый день челленджа</label><input id="pr-start" type="date" value="${esc(p.start || todayIso())}" data-inp="pr"></div>
     <label class="full chk" for="pr-own"><input type="checkbox" id="pr-own" data-inp="pr"${p.customKcal ? ' checked' : ''}><span>Ввести свою норму калорий</span></label>
     <div class="full" id="pr-own-box"${p.customKcal ? '' : ' hidden'}><label class="f" for="pr-kcal">Своя норма, ккал в день</label><input id="pr-kcal" inputmode="numeric" value="${esc(p.customKcal || '')}" placeholder="например, 1800" data-inp="pr"></div>
+    <label class="full chk" for="pr-ownm"><input type="checkbox" id="pr-ownm" data-inp="pr"${ownM ? ' checked' : ''}><span>Ввести свою норму белков, жиров и углеводов</span></label>
+    <div class="full" id="pr-ownm-box"${ownM ? '' : ' hidden'}><div class="fgrid" style="grid-template-columns:repeat(3,1fr)">
+      <div><label class="f" for="pr-mp">Белки, г</label><input id="pr-mp" inputmode="numeric" value="${esc(p.customP || '')}" placeholder="${pre ? pre.prot : ''}" data-inp="pr"></div>
+      <div><label class="f" for="pr-mf">Жиры, г</label><input id="pr-mf" inputmode="numeric" value="${esc(p.customF || '')}" placeholder="${pre ? pre.fat : ''}" data-inp="pr"></div>
+      <div><label class="f" for="pr-mc">Углеводы, г</label><input id="pr-mc" inputmode="numeric" value="${esc(p.customC || '')}" placeholder="${pre ? pre.carb : ''}" data-inp="pr"></div>
+    </div><p class="small muted" style="margin-top:6px">Пустое поле считается само, как раньше.</p></div>
   </div>
   <div class="preview" id="pr-preview"></div>
   <div id="pr-err"></div>
@@ -1060,18 +1157,29 @@ function readProfile(){
   if (isNaN(p.goal)) p.goal = null; else if (p.goal >= p.weight || p.goal < 35) errs.push('цель должна быть меньше текущего веса');
   p.customKcal = null;
   if (g('pr-own') && g('pr-own').checked){ const ck = num(g('pr-kcal').value); if (ck >= 800 && ck <= 5000) p.customKcal = Math.round(ck); else errs.push('своя норма - от 800 до 5000 ккал'); }
+  p.customP = null; p.customF = null; p.customC = null;
+  if (g('pr-ownm') && g('pr-ownm').checked){
+    [['customP', 'pr-mp', 'белки', 20, 400], ['customF', 'pr-mf', 'жиры', 10, 300], ['customC', 'pr-mc', 'углеводы', 0, 800]].forEach(([k, id, n, lo, hi]) => {
+      const v = g(id).value.trim(); if (!v) return; const x = num(v);
+      if (x >= lo && x <= hi) p[k] = Math.round(x); else errs.push(n + ' - от ' + lo + ' до ' + hi + ' г');
+    });
+  }
   return {p, errs};
 }
 function updatePreview(){
   const box = $('#pr-preview'); if (!box) return;
   const ob = $('#pr-own-box'), oc = $('#pr-own'); if (ob && oc) ob.hidden = !oc.checked;
+  const mb = $('#pr-ownm-box'), mc = $('#pr-ownm'); if (mb && mc) mb.hidden = !mc.checked;
   const {p, errs} = readProfile();
   if (errs.length){ box.innerHTML = '<span class="muted">Заполни поля - здесь появится твоя норма калорий и белка.</span>'; return; }
   const t = calc(p, p.weight);
+  const hint = macroHint(t);
+  const mline = `<br>БЖУ в день: белки <b>${t.prot} г</b>, жиры <b>${t.fat} г</b>, углеводы <b>${t.carb} г</b>${t.ownMacros ? ' (своя норма)' : ''}, клетчатка ${t.fib} г.`;
+  const warn = hint ? `<div class="warn" style="margin-top:10px">По таким БЖУ выходит около ${fmtK(t.macroKcal)} ккал, а норма калорий ${t.kcal}. Лучше так: белки ${hint.p} г, жиры ${hint.f} г, углеводы ${hint.c} г. <button class="link" data-act="macroFix" data-p="${hint.p}" data-f="${hint.f}" data-c="${hint.c}">Подставить</button></div>` : '';
   const pace = t.weekly > 0.02 ? `Ожидаемо минус ${fmt1(t.weekly)} кг в неделю${p.goal ? ', до цели ' + fmt1(p.weight - p.goal) + ' кг' : ''}.` : 'При такой норме вес, скорее всего, снижаться не будет: она не меньше расхода.';
   box.innerHTML = t.own
-    ? `Норма: <b>${t.kcal} ккал</b> в день (своя), белок <b>${t.prot} г</b>.<br><span class="muted small">По формуле вышло бы ${t.formula} ккал: обмен в покое ${t.bmr} ккал, расход с активностью около ${t.tdee} ккал. ${pace}${t.kcal < t.floor ? ' Ниже ' + t.floor + ' ккал без врача лучше не опускаться.' : ''}</span>`
-    : `Норма: <b>${t.kcal} ккал</b> в день, белок <b>${t.prot} г</b>.<br><span class="muted small">Обмен в покое ${t.bmr} ккал, расход с активностью около ${t.tdee} ккал. ${pace}${t.floorHit ? ' Норма поднята до безопасного минимума.' : ''}</span>`;
+    ? `Норма: <b>${t.kcal} ккал</b> в день (своя).${mline}<br><span class="muted small">По формуле вышло бы ${t.formula} ккал: обмен в покое ${t.bmr} ккал, расход с активностью около ${t.tdee} ккал. ${pace}${t.kcal < t.floor ? ' Ниже ' + t.floor + ' ккал без врача лучше не опускаться.' : ''}</span>${warn}`
+    : `Норма: <b>${t.kcal} ккал</b> в день.${mline}<br><span class="muted small">Обмен в покое ${t.bmr} ккал, расход с активностью около ${t.tdee} ккал. ${pace}${t.floorHit ? ' Норма поднята до безопасного минимума.' : ''}</span>${warn}`;
 }
 function viewOnboarding(){
   return `<section class="intro stack">
@@ -1102,6 +1210,23 @@ function kcalCard(date){
   return `<div class="kc"><div class="ringw">${ring(m.k, t.kcal)}<div class="ringc"><b>${fmtK(Math.abs(left))}</b><span>${left >= 0 ? 'осталось' : 'сверх нормы'}</span></div></div>
     <div class="mbs">${mbar('Белки', m.p, t.prot, 'cp')}${mbar('Жиры', m.f, t.fat, 'cf')}${mbar('Углеводы', m.c, t.carb, 'cc')}</div></div>
     <div class="kline">Съедено <b>${fmtK(m.k)}</b> из ${t.kcal} ккал</div>`;
+}
+// Кольцо из чёрточек: доля frac закрашена по часовой стрелке от верха. cls - цвет закрашенных (cp, cf, cc или зелёный).
+function dashRing(frac, size, center, cls){
+  const N = 28, c = 50, r1 = 36, r2 = 46, on = Math.max(0, Math.min(N, Math.round((frac || 0) * N)));
+  let lines = '';
+  for (let i = 0; i < N; i++){
+    const a = i / N * 2 * Math.PI - Math.PI / 2, cs = Math.cos(a), sn = Math.sin(a);
+    lines += `<line x1="${(c + r1 * cs).toFixed(2)}" y1="${(c + r1 * sn).toFixed(2)}" x2="${(c + r2 * cs).toFixed(2)}" y2="${(c + r2 * sn).toFixed(2)}" class="${i < on ? 'on' + (cls ? ' ' + cls : '') : 'off'}" stroke-width="5.5"/>`;
+  }
+  return `<div class="dring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 100 100" aria-hidden="true">${lines}</svg><div class="dring-c">${center || ''}</div></div>`;
+}
+const LEAF = '<svg class="leaf" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 20c-.6-6.8 2.6-14 15.5-15.5C19.3 15.6 12.5 20.6 4.5 20z" fill="var(--accent)"/><path d="M5 19.5c3.5-4.5 6.5-7.5 11-10.5" fill="none" stroke="var(--field)" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function fiberCard(date){
+  const f = dayFiber(DATA.days[date]), t = S.T.fib;
+  const top = f.top.length ? 'Больше всего дали: ' + f.top.map(x => `<b>${esc(x.name)}</b> ${fmtFb(x.g)} г`).join(', ') : f.approx ? 'У записанных продуктов нет данных о клетчатке.' : 'Больше всего её в овощах, фруктах, крупах, бобовых и цельнозерновом хлебе.';
+  return `<div class="cardh"><h3>Клетчатка</h3><span>норма ${t} г</span></div>
+    <div class="fbc"><div><div class="fbc-n">${fmtFb(f.g, f.approx)} <span>из ${t} г</span></div><div class="fbc-t">${top}</div>${f.approx ? '<div class="fbc-t small">~ значит примерно: у части продуктов нет данных о клетчатке.</div>' : ''}</div>${dashRing(t ? f.g / t : 0, 104, LEAF)}</div>`;
 }
 function workoutBadge(day){
   const l = workoutLevel(day);
@@ -1149,6 +1274,7 @@ function viewToday(){
   return `<section class="hero">${hero}${grid100(false)}</section>
   <div class="stack">
     <section class="card">${kcalCard(today)}</section>
+    <section class="card">${fiberCard(today)}</section>
     ${wcard}
     <section class="card"><h3>Еда</h3>${meals}</section>
     <section class="card"><h3>Чек-лист дня</h3>
@@ -1163,20 +1289,20 @@ function viewToday(){
 function dateLabel(date){ const t = todayIso(); if (date === t) return 'Сегодня, ' + fmtDate(date); if (date === addDays(t, -1)) return 'Вчера, ' + fmtDate(date); return fmtDate(date, true); }
 function entryRow(e){
   const m = e.g / 100;
-  return `<button class="entry" data-act="editEntry" data-id="${esc(e.id)}"><div class="en">${esc(e.name)}${e.src === 'ai' ? '<span class="src ai">оценка</span>' : ''}<div class="em">${fmtM(e.g)} ${e.unit === 'ml' ? 'мл' : 'г'}${e.brand ? ' · ' + esc(e.brand) : ''} · Б ${fmtM(e.p * m)} Ж ${fmtM(e.f * m)} У ${fmtM(e.c * m)}</div></div><div class="ek">${fmtK(e.k * m)}</div></button>`;
+  return `<button class="entry" data-act="editEntry" data-id="${esc(e.id)}"><div class="en">${esc(e.name)}${e.src === 'ai' ? '<span class="src ai">оценка</span>' : ''}<div class="em">${fmtM(e.g)} ${e.unit === 'ml' ? 'мл' : 'г'}${e.brand ? ' · ' + esc(e.brand) : ''} · Б ${fmtM(e.p * m)} Ж ${fmtM(e.f * m)} У ${fmtM(e.c * m)}${(fb => fb > 0 ? ' Кл ' + (e.fbp ? '~' : '') + fmtM(fb * m) : '')(entryFb(e))}</div></div><div class="ek">${fmtK(e.k * m)}</div></button>`;
 }
 function viewFood(){
-  const date = S.foodDate, day = DATA.days[date], m = dayMacros(day), t = S.T, prev = addDays(date, -1), yday = DATA.days[prev];
+  const date = S.foodDate, day = DATA.days[date], m = dayMacros(day), fd = dayFiber(day), t = S.T, prev = addDays(date, -1), yday = DATA.days[prev];
   const meals = MEALS.map(([k, n]) => {
     const list = (day && day.entries || []).filter(e => e.meal === k).sort((a, b) => a.t - b.t);
-    const kc = list.reduce((a, e) => a + e.k * e.g / 100, 0);
+    const mm = dayMacros({entries:list});
     const canCopy = !list.length && yday && (yday.entries || []).some(e => e.meal === k);
-    return `<section class="card meal"><header><h2>${n}</h2><span>${kc ? fmtK(kc) + ' ккал' : ''}</span></header>
+    return `<section class="card meal"><header><h2>${n}</h2>${list.length ? `<div class="mh-sum"><b>${fmtK(mm.k)} ккал</b><span>Б ${fmtM(mm.p)} · Ж ${fmtM(mm.f)} · У ${fmtM(mm.c)}</span></div>` : ''}</header>
       ${list.length ? list.map(entryRow).join('') : '<div class="empty">Пока ничего</div>'}
       <div class="acts"><button class="btn small" data-act="add" data-meal="${k}">+ Добавить</button>${canCopy ? `<button class="btn small ghost" data-act="copyMeal" data-meal="${k}">Как вчера</button>` : ''}</div></section>`;
   }).join('');
   return `<div class="datebar"><button data-act="foodDate" data-d="-1" aria-label="Предыдущий день">‹</button><div>${dateLabel(date)}</div><button data-act="foodDate" data-d="1" aria-label="Следующий день"${date >= todayIso() ? ' disabled' : ''}>›</button></div>
-  <div class="stack"><section class="card"><div class="totals"><span>Съедено <b>${fmtK(m.k)}</b> из ${t.kcal} ккал</span><span>Б <b>${Math.round(m.p)}</b>/${t.prot}</span><span>Ж <b>${Math.round(m.f)}</b>/${t.fat}</span><span>У <b>${Math.round(m.c)}</b>/${t.carb}</span></div></section>${meals}</div>`;
+  <div class="stack"><section class="card"><div class="totals"><span>Съедено <b>${fmtK(m.k)}</b> из ${t.kcal} ккал</span><span>Б <b>${Math.round(m.p)}</b>/${t.prot}</span><span>Ж <b>${Math.round(m.f)}</b>/${t.fat}</span><span>У <b>${Math.round(m.c)}</b>/${t.carb}</span><span>Клетчатка <b>${fmtFb(fd.g, fd.approx)}</b>/${t.fib}</span></div></section>${meals}</div>`;
 }
 
 /* ---------- product helpers ---------- */
@@ -1185,7 +1311,7 @@ function checkMacros(x){
   const tol = Math.max(20, x.kcal * 0.15);
   return {calc:Math.round(calc4), ok:Math.abs(x.kcal - calc4) <= tol};
 }
-function fromMy(p){ return {key:'m' + p.id, pid:p.id, name:p.name, brand:p.brand || '', code:p.code || '', unit:p.unit || 'g', kcal:p.kcal, p:p.p, f:p.f, c:p.c, portions:p.portions || [], src:'my', origin:p.src, rc:p.recipe ? Object.assign({name:p.name}, p.recipe) : null, sig:p.sig || ''}; }
+function fromMy(p){ const it = {key:'m' + p.id, pid:p.id, name:p.name, brand:p.brand || '', code:p.code || '', unit:p.unit || 'g', kcal:p.kcal, p:p.p, f:p.f, c:p.c, portions:p.portions || [], src:'my', origin:p.src, rc:p.recipe ? Object.assign({name:p.name}, p.recipe) : null, sig:p.sig || ''}; if (typeof p.fb === 'number'){ it.fb = p.fb; if (p.fbp) it.fbp = 1; } return it; }
 function recents(){
   const seen = new Map();
   Object.keys(DATA.days).sort().reverse().forEach(date => {
@@ -1194,6 +1320,7 @@ function recents(){
       if (seen.has(key) || seen.size >= 40) return;
       const mine = e.pid && DATA.products[e.pid];
       const base = mine ? fromMy(mine) : {key, name:e.name, brand:e.brand || '', code:e.code || '', unit:e.unit || 'g', kcal:e.k, p:e.p, f:e.f, c:e.c, portions:e.portions || [], src:e.src === 'my' ? 'my' : e.src, pid:e.pid};
+      if (!mine){ const fb = entryFb(e); if (fb != null){ base.fb = fb; if (e.fbp) base.fbp = 1; } }
       base.lastG = e.g; seen.set(key, base);
     });
   });
@@ -1277,7 +1404,9 @@ function offToItem(p){
   if (pq && pq.g > 0 && pq.g <= 3000 && !portions.some(x => x.g === pq.g)) portions.push({n:'упаковка', g:pq.g});
   const code = String(p.code || '');
   const r1 = v => Math.round((num(v) || 0) * 10) / 10;
-  return {q:offDoubts(p), key:'o' + code, code, name:nm.slice(0, 120), brand:br.slice(0, 60), unit:pq && pq.ml ? 'ml' : 'g', kcal:Math.round(kcal * 10) / 10, p:r1(n.proteins_100g), f:r1(n.fat_100g), c:r1(n.carbohydrates_100g), portions, qty, src:'off'};
+  const it = {q:offDoubts(p), key:'o' + code, code, name:nm.slice(0, 120), brand:br.slice(0, 60), unit:pq && pq.ml ? 'ml' : 'g', kcal:Math.round(kcal * 10) / 10, p:r1(n.proteins_100g), f:r1(n.fat_100g), c:r1(n.carbohydrates_100g), portions, qty, src:'off'};
+  const fbv = num(n.fiber_100g); if (fbv >= 0 && fbv <= 100) it.fb = r1(fbv);
+  return it;
 }
 async function offLookup(code){
   const digits = String(code).replace(/\D/g, ''), nc = normCode(digits);
@@ -1330,6 +1459,7 @@ function loadRu(){
     (j.items || []).forEach(r => {
       const codes = String(r[6] || '').split(' ').filter(Boolean);
       const it = {key:'o' + (codes[0] || items.length), code:codes[0] || '', name:r[0], brand:r[1] || '', kcal:r[2], p:r[3], f:r[4], c:r[5], unit:r[8] === 'ml' ? 'ml' : 'g', portions:parsePortions(r[7]), src:'off', _n:norm(r[0] + ' ' + (r[1] || ''))};
+      if (typeof r[9] === 'number') it.fb = r[9]; // клетчатка есть не у всех товаров
       items.push(it);
       codes.forEach(c => { if (!byCode.has(c)) byCode.set(c, it); });
     });
@@ -1367,7 +1497,9 @@ function fixToItem(code, d){
   const kcal = n(d.kcal); if (kcal > 950) return null;
   const portions = Array.isArray(d.portions) ? d.portions.slice(0, 3).map(x => ({n:String(x && x.n || 'порция').slice(0, 30), g:n(x && x.g)})).filter(x => x.g > 0) : [];
   const brand = String(d.brand || '').slice(0, 60);
-  return {key:'f' + code, code, name, brand, unit:d.unit === 'ml' ? 'ml' : 'g', kcal, p:n(d.p), f:n(d.f), c:n(d.c), portions, src:'fix', _n:norm(name + ' ' + brand)};
+  const it = {key:'f' + code, code, name, brand, unit:d.unit === 'ml' ? 'ml' : 'g', kcal, p:n(d.p), f:n(d.f), c:n(d.c), portions, src:'fix', _n:norm(name + ' ' + brand)};
+  if (d.fb != null && isFinite(Number(d.fb)) && Number(d.fb) >= 0 && Number(d.fb) <= 100) it.fb = n(d.fb);
+  return it;
 }
 function loadFixes(){
   if (!SB || !S.uid) return Promise.resolve([]);
@@ -1388,6 +1520,7 @@ async function shareFix(prod){
   const nc = normCode(prod.code);
   if (!SB || !S.uid || nc.length < 4 || nc.length > 14) return;
   const data = {name:prod.name, brand:prod.brand || '', unit:prod.unit || 'g', kcal:prod.kcal, p:prod.p, f:prod.f, c:prod.c, portions:prod.portions || []};
+  if (typeof prod.fb === 'number') data.fb = prod.fb;
   try {
     const r = await SB.from('fixes').upsert({code:nc, data, user_id:S.uid}, {onConflict:'code'}); if (r.error) throw r.error;
     if (FIX.list){ FIX.list = FIX.list.filter(x => x.code !== nc); const it = fixToItem(nc, data); if (it) FIX.list.push(it); }
@@ -1445,7 +1578,31 @@ async function decodeBarcode(file){
 }
 
 /* ---------- sheet: add food ---------- */
-function openSheet(html){ $('#sheet-root').innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" id="sheet">${html}</div></div>`; document.body.style.overflow = 'hidden'; }
+function openSheet(html){ $('#sheet-root').innerHTML = `<div class="scrim" data-act="scrim"><div class="sheet" role="dialog" aria-modal="true" id="sheet">${html}</div></div>`; document.body.style.overflow = 'hidden'; fitSheet(); }
+// Клавиатура на телефоне закрывает низ экрана. Пока она открыта, окно добавления прижимается к верху
+// и занимает видимую часть экрана над клавиатурой. Высоту видимой части даёт visualViewport.
+let VV_MAX = 0;
+function fitSheet(){
+  const sc = document.querySelector('.scrim'), vv = window.visualViewport;
+  if (!vv) return;
+  if (vv.height > VV_MAX) VV_MAX = vv.height;
+  if (!sc) return;
+  const a = document.activeElement, typing = a && /INPUT|TEXTAREA/.test(a.tagName) && !/checkbox|radio|file/.test(a.type) && a.closest('#sheet');
+  const kb = !!typing && vv.height < VV_MAX - 120;
+  sc.classList.toggle('kb', kb);
+  if (kb){ sc.style.top = vv.offsetTop + 'px'; sc.style.height = vv.height + 'px'; }
+  else { sc.style.top = ''; sc.style.height = ''; }
+}
+if (window.visualViewport){
+  visualViewport.addEventListener('resize', () => { fitSheet(); const a = document.activeElement; if (a && a.closest && a.closest('#sheet') && a.scrollIntoView) setTimeout(() => a.scrollIntoView({block:'nearest'}), 30); });
+  visualViewport.addEventListener('scroll', fitSheet);
+  window.addEventListener('orientationchange', () => { VV_MAX = 0; setTimeout(fitSheet, 300); });
+}
+document.addEventListener('focusin', () => setTimeout(fitSheet, 50));
+document.addEventListener('focusout', () => setTimeout(fitSheet, 120));
+// Safari на iPhone не всегда слушается запрета масштаба в настройках страницы: жест щипка гасим вручную.
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), {passive:false}));
+document.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, {passive:false});
 function closeSheet(){ $('#sheet-root').innerHTML = ''; document.body.style.overflow = ''; S.add = null; S.edit = null; S.act = null; render(); }
 function setSheet(html){ const s = $('#sheet'); if (s){ s.innerHTML = html; s.scrollTop = 0; } else openSheet(html); }
 function defaultMeal(){ const h = new Date().getHours(); return h < 11 ? 'b' : h < 16 ? 'l' : h < 18 ? 's' : h < 22 ? 'd' : 's'; }
@@ -1516,13 +1673,15 @@ function resultsHTML(){
 }
 function refreshResults(){ const r = $('#res'); if (r && S.add && S.add.view === 'search') r.innerHTML = resultsHTML(); }
 function unitL(it){ return it.unit === 'ml' ? 'мл' : 'г'; }
-function sumHTML(it, g){ const m = (num(g) || 0) / 100; return `<div><b>${fmtK(it.kcal * m)}</b><span>ккал</span></div><div><b>${fmtM(it.p * m)}</b><span>белки</span></div><div><b>${fmtM(it.f * m)}</b><span>жиры</span></div><div><b>${fmtM(it.c * m)}</b><span>углеводы</span></div>`; }
+function sumHTML(it, g){ const m = (num(g) || 0) / 100; return `<div><b>${fmtK(it.kcal * m)}</b><span>ккал</span></div><div><b>${fmtM(it.p * m)}</b><span>белки</span></div><div><b>${fmtM(it.f * m)}</b><span>жиры</span></div><div><b>${fmtM(it.c * m)}</b><span>углеводы</span></div>${typeof it.fb === 'number' ? `<div><b>${it.fbp ? '~' : ''}${fmtM(it.fb * m)}</b><span>клетчатка</span></div>` : ''}`; }
+const fbLine = it => typeof it.fb === 'number' ? ' · Кл ' + (it.fbp ? '~' : '') + fmtM(it.fb) : '';
 function addItemHTML(){
   const A = S.add, it = A.item, chk = it.rc ? {ok:true, calc:0} : checkMacros(it), u = unitL(it), ing = A.mode === 'rcp';
   const chips = [{n:'100 ' + u, g:100}].concat(it.portions || []).concat(it.lastG && it.lastG !== 100 ? [{n:'как в прошлый раз', g:it.lastG}] : []);
   return `<div class="sh-head"><button class="back" data-act="backSearch">‹ Назад</button><button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div>
   <div><h2 class="it-name">${esc(it.name)}${srcLabel(it)}</h2>${it.brand || it.qty ? `<div class="muted">${esc([it.brand, it.qty].filter(Boolean).join(' · '))}</div>` : ''}</div>
-  <div class="per100">На 100 ${u}: <b>${fmtK(it.kcal)} ккал</b> · Б ${fmtM(it.p)} · Ж ${fmtM(it.f)} · У ${fmtM(it.c)}</div>
+  <div class="per100">На 100 ${u}: <b>${fmtK(it.kcal)} ккал</b> · Б ${fmtM(it.p)} · Ж ${fmtM(it.f)} · У ${fmtM(it.c)}${fbLine(it)}</div>
+  ${typeof it.fb === 'number' ? '' : '<p class="small muted">О клетчатке у этого продукта данных нет. В итоге дня клетчатка будет примерной.</p>'}
   ${it.src === 'ai' ? '<div class="warn">Это примерная оценка. Если есть упаковка, лучше отсканировать штрихкод.</div>' : ''}
   ${it.rc ? rcpInfoHTML(it, ing) : ''}
   <div id="q-box">${qualityHTML(it)}</div>
@@ -1561,6 +1720,8 @@ function productFormHTML(){
     <div><label class="f" for="pf-p">Белки, г</label><input id="pf-p" inputmode="decimal" value="${pf.p != null ? fmt1(pf.p) : ''}" data-inp="pf"></div>
     <div><label class="f" for="pf-f">Жиры, г</label><input id="pf-f" inputmode="decimal" value="${pf.f != null ? fmt1(pf.f) : ''}" data-inp="pf"></div>
     <div><label class="f" for="pf-c">Углеводы, г</label><input id="pf-c" inputmode="decimal" value="${pf.c != null ? fmt1(pf.c) : ''}" data-inp="pf"></div>
+    <div><label class="f" for="pf-fb">Клетчатка, г</label><input id="pf-fb" inputmode="decimal" value="${pf.fb != null && !isNaN(pf.fb) ? fmt1(pf.fb) : ''}" placeholder="необязательно" data-inp="pf"></div>
+    <div class="small muted" style="align-self:end">На упаковке - «пищевые волокна». Нет в таблице - оставь пустым.</div>
     <div><label class="f" for="pf-pn">Порция (название)</label><input id="pf-pn" placeholder="1 шт, пачка" value="${esc(pf.pn || '')}" data-inp="pf"></div>
     <div><label class="f" for="pf-pg">Порция, ${u}</label><input id="pf-pg" inputmode="decimal" value="${pf.pg ? fmt1(pf.pg) : ''}" data-inp="pf"></div>
   </div>
@@ -1570,7 +1731,8 @@ function productFormHTML(){
 }
 function readPF(){
   const g = id => $('#' + id).value;
-  return {name:g('pf-name').trim(), brand:g('pf-brand').trim(), code:g('pf-code').replace(/\D/g, ''), unit:g('pf-unit'), kcal:num(g('pf-kcal')), p:num(g('pf-p')) || 0, f:num(g('pf-f')) || 0, c:num(g('pf-c')) || 0, pn:g('pf-pn').trim(), pg:num(g('pf-pg'))};
+  const fb = num(g('pf-fb'));
+  return {name:g('pf-name').trim(), brand:g('pf-brand').trim(), code:g('pf-code').replace(/\D/g, ''), unit:g('pf-unit'), kcal:num(g('pf-kcal')), p:num(g('pf-p')) || 0, f:num(g('pf-f')) || 0, c:num(g('pf-c')) || 0, fb:fb >= 0 && fb <= 100 ? Math.round(fb * 10) / 10 : null, pn:g('pf-pn').trim(), pg:num(g('pf-pg'))};
 }
 function updatePFCheck(){
   const box = $('#pf-check'); if (!box) return; const v = readPF();
@@ -1586,11 +1748,14 @@ function openForm(pf){ S.add.form = Object.assign({unit:'g'}, pf); S.add.view = 
 const RCP_MAX = 40;
 const rnd1 = v => Math.round(v * 10) / 10;
 function rcpTotals(r){
-  const o = {g:0, k:0, p:0, f:0, c:0};
-  (r.items || []).forEach(x => { const m = (x.g || 0) / 100; o.g += x.g || 0; o.k += x.k * m; o.p += x.p * m; o.f += x.f * m; o.c += x.c * m; });
+  const o = {g:0, k:0, p:0, f:0, c:0, fb:0, fbKnown:0, fbMiss:0};
+  (r.items || []).forEach(x => { const m = (x.g || 0) / 100; o.g += x.g || 0; o.k += x.k * m; o.p += x.p * m; o.f += x.f * m; o.c += x.c * m;
+    if (typeof x.fb === 'number'){ o.fb += x.fb * m; o.fbKnown++; } else if (x.k > 0) o.fbMiss++; });
   o.w = r.total > 0 ? r.total : o.g; // вес готового блюда; не взвешено - вес продуктов
   const d = o.w > 0 ? 100 / o.w : 0;
   o.per = {kcal:rnd1(o.k * d), p:rnd1(o.p * d), f:rnd1(o.f * d), c:rnd1(o.c * d)};
+  // клетчатка блюда: по ингредиентам, у которых она известна; если у части нет данных - цифра примерная
+  if (o.fbKnown){ o.per.fb = rnd1(o.fb * d); if (o.fbMiss) o.per.fbp = 1; }
   o.portion = r.serv > 0 && o.w > 0 ? Math.round(o.w / r.serv) : 0;
   return o;
 }
@@ -1605,20 +1770,23 @@ function cleanRecipe(d){
   if (!d || typeof d !== 'object') return null;
   const n = (v, max) => { const x = Number(v); return isFinite(x) && x >= 0 ? Math.min(max, rnd1(x)) : 0; };
   const name = String(d.name || '').trim().slice(0, 80); if (!name) return null;
-  const items = (Array.isArray(d.items) ? d.items : []).slice(0, RCP_MAX).map(x => x && typeof x === 'object' ? {name:String(x.name || '').trim().slice(0, 120), brand:String(x.brand || '').trim().slice(0, 60), unit:x.unit === 'ml' ? 'ml' : 'g', g:n(x.g, 20000), k:n(x.k, 950), p:n(x.p, 100), f:n(x.f, 100), c:n(x.c, 100)} : null).filter(x => x && x.name && x.g > 0);
+  const items = (Array.isArray(d.items) ? d.items : []).slice(0, RCP_MAX).map(x => { if (!x || typeof x !== 'object') return null; const o = {name:String(x.name || '').trim().slice(0, 120), brand:String(x.brand || '').trim().slice(0, 60), unit:x.unit === 'ml' ? 'ml' : 'g', g:n(x.g, 20000), k:n(x.k, 950), p:n(x.p, 100), f:n(x.f, 100), c:n(x.c, 100)}; if (x.fb != null && isFinite(Number(x.fb)) && Number(x.fb) >= 0) o.fb = n(x.fb, 100); return o; }).filter(x => x && x.name && x.g > 0);
   if (!items.length) return null;
   return {name, items, total:n(d.total, 100000), serv:Math.round(n(d.serv, 100))};
 }
 function rcpProduct(r, id, created){
   const t = rcpTotals(r);
-  return {id, name:r.name, brand:'', code:'', unit:'g', kcal:t.per.kcal, p:t.per.p, f:t.per.f, c:t.per.c, portions:t.portion ? [{n:'порция', g:t.portion}] : [], src:'recipe',
-    recipe:{items:r.items.map(x => ({name:x.name, brand:x.brand || '', unit:x.unit === 'ml' ? 'ml' : 'g', g:x.g, k:x.k, p:x.p, f:x.f, c:x.c})), total:r.total > 0 ? r.total : 0, serv:r.serv > 0 ? r.serv : 0},
+  const prod = {id, name:r.name, brand:'', code:'', unit:'g', kcal:t.per.kcal, p:t.per.p, f:t.per.f, c:t.per.c, portions:t.portion ? [{n:'порция', g:t.portion}] : [], src:'recipe',
+    recipe:{items:r.items.map(x => { const o = {name:x.name, brand:x.brand || '', unit:x.unit === 'ml' ? 'ml' : 'g', g:x.g, k:x.k, p:x.p, f:x.f, c:x.c}; if (typeof x.fb === 'number') o.fb = x.fb; return o; }), total:r.total > 0 ? r.total : 0, serv:r.serv > 0 ? r.serv : 0},
     share:!!r.share, sig:rcpSig(r), created};
+  if (t.per.fb != null){ prod.fb = t.per.fb; if (t.per.fbp) prod.fbp = 1; }
+  return prod;
 }
 // Рецепт не из своих продуктов: из общей базы или по ссылке.
 function rcpItem(r, extra){
   const t = rcpTotals(r);
-  return Object.assign({key:'r' + ((extra && extra.rid) || rcpSig(r)), name:r.name, brand:'', code:'', unit:'g', kcal:t.per.kcal, p:t.per.p, f:t.per.f, c:t.per.c, portions:t.portion ? [{n:'порция', g:t.portion}] : [], src:'rcp', rc:r, sig:rcpSig(r), _n:norm(r.name)}, extra || {});
+  const fbx = t.per.fb != null ? (t.per.fbp ? {fb:t.per.fb, fbp:1} : {fb:t.per.fb}) : {};
+  return Object.assign({key:'r' + ((extra && extra.rid) || rcpSig(r)), name:r.name, brand:'', code:'', unit:'g', kcal:t.per.kcal, p:t.per.p, f:t.per.f, c:t.per.c, portions:t.portion ? [{n:'порция', g:t.portion}] : [], src:'rcp', rc:r, sig:rcpSig(r), _n:norm(r.name)}, fbx, extra || {});
 }
 const myRecipeBySig = sig => Object.values(DATA.products).find(p => p.src === 'recipe' && p.sig === sig);
 
@@ -1636,7 +1804,7 @@ function rcpSumHTML(r){
   if (t.per.kcal > 950) warn = '<div class="warn">Выходит больше 950 ккал на 100 г, так не бывает. Проверь вес готового блюда и граммы.</div>';
   else if (r.total > 0 && r.total < t.g * 0.4) warn = '<div class="warn">Готовое блюдо весит намного меньше продуктов. Проверь вес: в граммах и без кастрюли.</div>';
   return `<div class="rsum"><div class="per100">Всё блюдо, ${fmtM(t.w)} г: <b>${fmtK(t.k)} ккал</b> · Б ${fmtM(t.p)} · Ж ${fmtM(t.f)} · У ${fmtM(t.c)}</div>
-    <div class="per100">На 100 г готового: <b>${fmtK(t.per.kcal)} ккал</b> · Б ${fmtM(t.per.p)} · Ж ${fmtM(t.per.f)} · У ${fmtM(t.per.c)}</div>
+    <div class="per100">На 100 г готового: <b>${fmtK(t.per.kcal)} ккал</b> · Б ${fmtM(t.per.p)} · Ж ${fmtM(t.per.f)} · У ${fmtM(t.per.c)}${t.per.fb != null ? ' · Кл ' + (t.per.fbp ? '~' : '') + fmtM(t.per.fb) : ''}</div>
     ${t.portion ? `<div class="per100">Порция ${fmtM(t.portion)} г: <b>${fmtK(t.per.kcal * t.portion / 100)} ккал</b></div>` : ''}</div>${warn}`;
 }
 function recipeHTML(){
@@ -1705,13 +1873,13 @@ async function unpackRecipe(code){
   return JSON.parse(new TextDecoder().decode(out));
 }
 async function recipeLink(r){
-  return APP_URL + '#r=' + await packRecipe({v:1, n:r.name, w:r.total || 0, s:r.serv || 0, i:r.items.map(x => [x.name, x.brand || '', x.unit === 'ml' ? 1 : 0, x.g, x.k, x.p, x.f, x.c])});
+  return APP_URL + '#r=' + await packRecipe({v:1, n:r.name, w:r.total || 0, s:r.serv || 0, i:r.items.map(x => { const a = [x.name, x.brand || '', x.unit === 'ml' ? 1 : 0, x.g, x.k, x.p, x.f, x.c]; if (typeof x.fb === 'number') a.push(x.fb); return a; })});
 }
 function linkCode(s){ s = String(s || ''); const m = s.match(/#r=([A-Za-z0-9_-]{8,})/) || s.trim().match(/^([zj][A-Za-z0-9_-]{8,})$/); return m ? m[1] : null; }
 async function recipeFromCode(code){
   const o = await unpackRecipe(code);
   if (!o || o.v !== 1 || !Array.isArray(o.i)) throw new Error('bad');
-  return cleanRecipe({name:o.n, total:o.w, serv:o.s, items:o.i.map(a => Array.isArray(a) ? {name:a[0], brand:a[1], unit:a[2] === 1 ? 'ml' : 'g', g:a[3], k:a[4], p:a[5], f:a[6], c:a[7]} : null).filter(Boolean)});
+  return cleanRecipe({name:o.n, total:o.w, serv:o.s, items:o.i.map(a => Array.isArray(a) ? {name:a[0], brand:a[1], unit:a[2] === 1 ? 'ml' : 'g', g:a[3], k:a[4], p:a[5], f:a[6], c:a[7], fb:typeof a[8] === 'number' ? a[8] : null} : null).filter(Boolean)});
 }
 async function openRecipeLink(code){
   let r = null; try { r = await recipeFromCode(code); } catch(e){}
@@ -1750,7 +1918,7 @@ function loadRecipes(){
 }
 async function shareRecipe(p){
   if (!SB || !S.uid || !p || p.src !== 'recipe' || !p.recipe) return false;
-  const data = Object.assign({name:p.name}, p.recipe, {kcal:p.kcal, p:p.p, f:p.f, c:p.c, sig:p.sig});
+  const data = Object.assign({name:p.name}, p.recipe, {kcal:p.kcal, p:p.p, f:p.f, c:p.c, sig:p.sig}, typeof p.fb === 'number' ? {fb:p.fb} : {});
   try {
     const r = await SB.from('recipes').upsert({id:p.id, data, user_id:S.uid}, {onConflict:'id'}); if (r.error) throw r.error;
     if (RCPS.list){ const c = cleanRecipe(data); RCPS.list = RCPS.list.filter(x => x.rid !== p.id); if (c) RCPS.list.unshift(rcpItem(c, {rid:p.id})); }
@@ -1799,12 +1967,13 @@ function sampleErr(e){
 }
 
 /* entry edit */
+function entryIt(e){ const it = {kcal:e.k, p:e.p, f:e.f, c:e.c}, fb = entryFb(e); if (fb != null){ it.fb = fb; if (e.fbp) it.fbp = 1; } return it; }
 function openEditEntry(date, id){
   const day = DATA.days[date]; const e = day && (day.entries || []).find(x => x.id === id); if (!e) return;
   S.edit = {date, id, meal:e.meal};
-  const u = e.unit === 'ml' ? 'мл' : 'г', it = {kcal:e.k, p:e.p, f:e.f, c:e.c};
+  const u = e.unit === 'ml' ? 'мл' : 'г', it = entryIt(e);
   openSheet(`<div class="sh-head"><h2>${esc(e.name)}</h2><button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div>
-  <div class="per100">На 100 ${u}: <b>${fmtK(e.k)} ккал</b> · Б ${fmtM(e.p)} · Ж ${fmtM(e.f)} · У ${fmtM(e.c)}</div>
+  <div class="per100">На 100 ${u}: <b>${fmtK(e.k)} ккал</b> · Б ${fmtM(e.p)} · Ж ${fmtM(e.f)} · У ${fmtM(e.c)}${fbLine(it)}</div>
   <div><label class="f" for="ed-g">Сколько, ${u}</label><div class="amt"><input id="ed-g" inputmode="decimal" value="${fmt1(e.g)}" data-inp="edg"><span>${u}</span></div></div>
   <div class="sum" id="ed-sum">${sumHTML(it, e.g)}</div>
   <div id="ed-meal">${mealChips(e.meal)}</div>
@@ -2029,6 +2198,45 @@ function kcalChart(){
   <div class="legend"><span><b style="background:var(--accent)"></b>в норме</span><span><b style="background:var(--bad)"></b>больше нормы на 10%+</span><span><b style="background:var(--sun)"></b>записано мало</span></div>
   ${logged.length ? `<p class="small muted" style="margin-top:8px">В среднем ${fmtK(avg)} ккал в записанные дни (${logged.length} из 14).</p>` : ''}`;
 }
+// Неделя по БЖУ и клетчатке: средние за последние 7 дней (только дни, где еда записана) и сколько дней было в норме.
+function weekMacros(){
+  const t = S.T, today = todayIso(), days = [];
+  for (let k = 6; k >= 0; k--){ const d = DATA.days[addDays(today, -k)]; if (d && foodLogged(d)) days.push(d); }
+  const n = days.length;
+  if (!n) return `<div class="cardh"><h3>Неделя: БЖУ и клетчатка</h3></div><p class="empty">Здесь появятся средние белки, жиры, углеводы и клетчатка за 7 дней, когда будет записан хотя бы один день еды целиком.</p>`;
+  let approx = false;
+  const rows = days.map(d => { const m = dayMacros(d), f = dayFiber(d); if (f.approx) approx = true; return {p:m.p, f:m.f, c:m.c, fb:f.g}; });
+  const avg = k => rows.reduce((a, r) => a + r[k], 0) / n;
+  const P = [
+    {k:'p', n:'Белки', t:t.prot, cls:'cp', ok:v => v >= 0.9},
+    {k:'f', n:'Жиры', t:t.fat, cls:'cf', ok:v => v >= 0.7 && v <= 1.15},
+    {k:'c', n:'Углеводы', t:t.carb, cls:'cc', ok:v => v >= 0.7 && v <= 1.15},
+    {k:'fb', n:'Клетчатка', t:t.fib, cls:'', ok:v => v >= 0.9}
+  ].map(x => { const a = avg(x.k), pct = x.t ? a / x.t : 0; return Object.assign(x, {a, pct, good:rows.filter(r => x.t && x.ok(r[x.k] / x.t)).length}); });
+  const rings = P.map(x => `<div>${dashRing(Math.min(1, x.pct), 70, `<b>${Math.round(x.pct * 100)}%</b>`, x.cls)}
+    <div class="wr-l">${x.n}</div><div class="wr-s">${x.k === 'fb' && approx ? '~' : ''}${fmtM(x.a)} из ${x.t} г</div><div class="wr-s">в норме<br><b>${x.good} из ${n}</b></div></div>`).join('');
+  const lows = [], highs = [];
+  if (P[0].pct < 0.85) lows.push('белка'); if (P[3].pct < 0.85) lows.push('клетчатки');
+  if (P[1].pct > 1.15) highs.push('жиров'); if (P[2].pct > 1.15) highs.push('углеводов');
+  const sum = (lows.length ? 'Систематически не хватает ' + lows.join(' и ') + '. ' : '') + (highs.length ? 'Перебор ' + highs.join(' и ') + '. ' : '') || 'За неделю всё ровно, так держать. ';
+  return `<div class="cardh"><h3>Неделя: БЖУ и клетчатка</h3><span>${n} ${plural(n, 'день', 'дня', 'дней')} из 7</span></div>
+    <div class="wrings">${rings}</div>
+    <p class="small" style="margin-top:12px">${sum}<span class="muted">Средние по дням, когда еда записана. В норме: белки и клетчатка от 90% нормы, жиры и углеводы 70-115%.${approx ? ' ~ у клетчатки: у части продуктов нет данных.' : ''}</span></p>`;
+}
+// Главные источники калорий за 7 дней: пять продуктов, давших больше всего калорий.
+function weekSources(){
+  const today = todayIso(), by = new Map(); let total = 0;
+  for (let k = 6; k >= 0; k--){
+    const d = DATA.days[addDays(today, -k)];
+    (d && d.entries || []).forEach(e => { const kc = e.k * e.g / 100; if (!(kc > 0)) return; total += kc; const key = norm(e.name) + '|' + norm(e.brand); const o = by.get(key) || {name:e.name, brand:e.brand || '', kc:0}; o.kc += kc; by.set(key, o); });
+  }
+  const top = Array.from(by.values()).sort((a, b) => b.kc - a.kc).slice(0, 5);
+  if (!top.length) return `<div class="cardh"><h3>Главные источники калорий</h3></div><p class="empty">Здесь будут пять продуктов, которые за неделю дали больше всего калорий.</p>`;
+  const max = top[0].kc;
+  return `<div class="cardh"><h3>Главные источники калорий</h3><span>7 дней</span></div>
+    <div class="src5">${top.map(x => `<div><div class="row"><span>${esc(x.name)}${x.brand ? ' <span class="muted small">· ' + esc(x.brand) + '</span>' : ''}</span><span>${fmtK(x.kc)} ккал · ${Math.round(x.kc / total * 100)}%</span></div><div class="mb-track"><i class="${x === top[0] ? 'cf' : 'cp'}" style="width:${(x.kc / max * 100).toFixed(1)}%"></i></div></div>`).join('')}</div>
+    <p class="small muted" style="margin-top:10px">Всего за неделю ${fmtK(total)} ккал. Проценты - доля от всех калорий недели.</p>`;
+}
 function realTdee(){
   const ws = weightSeries(); if (ws.length < 2) return null;
   const last = ws[ws.length - 1];
@@ -2054,6 +2262,8 @@ function viewProgress(){
     ${weightChart()}</section>
   ${rt ? `<section class="card"><h3>Фактический расход</h3><p>По записям за последние недели ты ешь в среднем <b>${rt.intake} ккал</b>, а средний вес ${rt.loss >= 0 ? 'снижается' : 'растёт'} на ${fmt1(Math.abs(rt.loss / 2))} кг в неделю. Значит, реальный расход около <b>${rt.tdee} ккал</b> в день (по формуле было ${S.T.tdee}).</p><p class="small muted" style="margin-top:6px">Оценка верна, если записывается всё. ${rt.tdee < S.T.tdee - 150 ? 'Расход ниже расчётного - можно в профиле выбрать активность пониже.' : rt.tdee > S.T.tdee + 150 ? 'Расход выше расчётного - тело тратит больше, чем ожидалось.' : 'Совпадает с расчётом.'}</p></section>` : ''}
   <section class="card"><h3>Калории, 14 дней</h3>${kcalChart()}</section>
+  <section class="card">${weekMacros()}</section>
+  <section class="card">${weekSources()}</section>
   <section class="card"><h3>100 дней</h3>${grid100(true)}
     <div class="legend"><span><b style="background:var(--accent)"></b>тренировка и еда: ${cnt.done}</span><span><b style="background:var(--sun)"></b>что-то одно: ${cnt.half}</span><span><b style="background:var(--bad-soft)"></b>пропуск: ${cnt.miss}</span></div></section>
   <section class="card"><h3>Тесты силы</h3>${tests.length ? `<div class="tw"><table class="t"><tr><th>День</th><th>Стул, раз</th><th>Отжимания</th><th>Планка</th></tr>${tests.map(x => `<tr><td>${cday(x.date)}</td><td>${x.t.chair || '-'}</td><td>${x.t.push || '-'} ${x.t.pushLevel ? '<span class="muted small">' + esc(x.t.pushLevel) + '</span>' : ''}</td><td>${x.t.plank ? x.t.plank + ' с' : '-'} ${x.t.plankLevel ? '<span class="muted small">' + esc(x.t.plankLevel) + '</span>' : ''}</td></tr>`).join('')}</table></div>` : '<p class="empty">Тесты в контрольные дни, раз в две недели. Результаты появятся здесь.</p>'}</section>
@@ -2325,11 +2535,52 @@ function openSettings(){
   ${widgetBlock()}
   ${profileForm(S.profile)}
   ${SB ? `<h3 class="eyebrow" style="margin-top:6px">Команда</h3>${teamForm(t)}` : ''}
+  ${SB && S.uid ? feedbackForm() : ''}
   <button class="btn ghost" data-act="openPlan">Как устроен челлендж</button>
   <div class="small muted">${SB ? 'Вход: ' + esc(S.email || 'выполнен') + '. Записи сохраняются в облаке и видны на всех устройствах, где выполнен вход.' : 'Записи хранятся только на этом устройстве.'}</div>
   <button class="btn ghost" data-act="export">Скопировать все записи (резервная копия)</button><div id="exp"></div>
   ${SB && S.uid ? '<button class="btn danger" data-act="logout">Выйти из аккаунта</button>' : ''}`);
   updatePreview();
+  if (SB && S.uid) checkAdmin();
+}
+
+/* ---------- идеи и ошибки: пишет любая участница, читает только хозяйка приложения (таблица app_admins в облаке) ---------- */
+const FBK = {idea:'Идея', bug:'Ошибка'};
+function feedbackForm(){
+  return `<div class="stack" style="gap:10px"><h3 class="eyebrow" style="margin:6px 0 0">Идеи и ошибки</h3>
+    <p class="small muted">Что добавить в приложение или что работает не так. Сообщение придёт автору приложения, подпись - твоё имя из команды.</p>
+    <div class="chips" role="group" aria-label="О чём сообщение">${Object.entries(FBK).map(([k, n]) => `<button class="chip" data-act="fbKind" data-k="${k}" aria-pressed="${(S.fbKind || 'idea') === k}">${n}</button>`).join('')}</div>
+    <label class="vh" for="fb-text">Текст сообщения</label><textarea id="fb-text" maxlength="2000" placeholder="Например: хочу видеть воду за неделю"></textarea>
+    <div id="fb-msg"></div>
+    <button class="btn ghost" data-act="fbSend">Отправить</button>
+    <div id="fb-admin">${S.admin ? adminButton() : ''}</div></div>`;
+}
+function fbSeen(){ try { return Number(localStorage.getItem('sto-fb-seen')) || 0; } catch(e){ return 0; } }
+function adminButton(){ const n = S.fbNew || 0; return `<button class="btn block" data-act="fbInbox">Сообщения от подруг${n ? ' · новых ' + n : ''}</button>`; }
+async function checkAdmin(){
+  try {
+    if (S.admin == null || S.adminUid !== S.uid){
+      const r = await SB.from('app_admins').select('user_id').eq('user_id', S.uid).maybeSingle();
+      if (r.error) return; // таблицы ещё нет или нет сети - проверим при следующем открытии профиля
+      S.admin = !!r.data; S.adminUid = S.uid;
+    }
+    if (!S.admin) return;
+    const r = await SB.from('feedback').select('created_at').gt('created_at', new Date(fbSeen()).toISOString()).limit(500);
+    S.fbNew = r.error ? 0 : (r.data || []).length;
+    const box = $('#fb-admin'); if (box) box.innerHTML = adminButton();
+  } catch(e){}
+}
+function fbTime(ts){ const d = new Date(ts); return fmtDate(iso(d)) + ', ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); }
+async function openInbox(){
+  openSheet(`<div class="sh-head"><button class="back" data-act="settings">‹ Профиль</button><button class="x" data-act="closeSheet" aria-label="Закрыть">×</button></div><h2 class="it-name">Сообщения от подруг</h2><div id="ib"><div class="busy"><span class="spin"></span>Загружаю…</div></div>`);
+  let rows = null;
+  try { const r = await SB.from('feedback').select('id,name,kind,text,created_at').order('created_at', {ascending:false}).limit(300); if (r.error) throw r.error; rows = r.data || []; } catch(e){}
+  const box = $('#ib'); if (!box) return;
+  if (!rows){ box.innerHTML = '<div class="warn">Не получилось загрузить. Проверь интернет и открой ещё раз.</div>'; return; }
+  const seen = fbSeen();
+  box.innerHTML = rows.length ? rows.map(x => `<div class="fbm${Date.parse(x.created_at) > seen ? ' new' : ''}"><div class="row"><span><span class="badge${x.kind === 'bug' ? ' warn' : ' ok'}">${FBK[x.kind] || 'Идея'}</span> <b>${esc(x.name || 'Без имени')}</b></span><span class="small muted">${fbTime(x.created_at)}</span></div><p>${esc(x.text)}</p><button class="link" data-act="fbDel" data-id="${esc(x.id)}">Удалить</button></div>`).join('') : '<p class="empty">Пока сообщений нет.</p>';
+  try { localStorage.setItem('sto-fb-seen', String(Date.now())); } catch(e){}
+  S.fbNew = 0;
 }
 
 /* ---------- виджет на главном экране (только в приложении для Android) ---------- */
@@ -2385,6 +2636,24 @@ ACT.saveProfile = () => {
   if ($('#sheet')) closeSheet(); else render();
   toast(old.weight ? 'Сохранено, нормы пересчитаны' : 'Челлендж начат');
 };
+ACT.fbKind = el => { S.fbKind = el.dataset.k; document.querySelectorAll('[data-act="fbKind"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === S.fbKind))); };
+ACT.fbSend = async el => {
+  const ta = $('#fb-text'), msg = $('#fb-msg'), text = ta ? ta.value.trim().slice(0, 2000) : '';
+  if (!text){ msg.innerHTML = '<div class="warn">Сначала напиши, что хочешь предложить или что сломалось.</div>'; return; }
+  const name = String((DATA.meta.team && DATA.meta.team.name) || 'Без имени').slice(0, 40);
+  el.disabled = true;
+  try {
+    const r = await SB.from('feedback').insert({user_id:S.uid, name, kind:S.fbKind === 'bug' ? 'bug' : 'idea', text}); if (r.error) throw r.error;
+    ta.value = ''; msg.innerHTML = '<div class="okmsg">Отправлено, спасибо!</div>';
+  } catch(e){ msg.innerHTML = '<div class="warn">Не отправилось' + (navigator.onLine === false ? ': нет интернета' : '') + '. Попробуй ещё раз чуть позже.</div>'; }
+  el.disabled = false;
+};
+ACT.fbInbox = () => openInbox();
+ACT.fbDel = async el => {
+  if (el.dataset.armed !== '1'){ el.dataset.armed = '1'; el.textContent = 'Точно удалить?'; return; }
+  try { const r = await SB.from('feedback').delete().eq('id', el.dataset.id); if (r.error) throw r.error; const m = el.closest('.fbm'); if (m) m.remove(); toast('Удалено'); } catch(e){ toast('Не получилось удалить'); }
+};
+ACT.macroFix = el => { [['pr-mp', 'p'], ['pr-mf', 'f'], ['pr-mc', 'c']].forEach(([id, k]) => { const i = $('#' + id); if (i) i.value = el.dataset[k]; }); updatePreview(); toast('Подставлено'); };
 ACT.add = el => openAdd(el.dataset.meal, S.tab === 'food' ? S.foodDate : todayIso());
 ACT.openMeal = () => { S.tab = 'food'; S.foodDate = todayIso(); render(); window.scrollTo(0, 0); };
 ACT.setMeal = el => { if (S.edit){ S.edit.meal = el.dataset.meal; $('#ed-meal').innerHTML = mealChips(S.edit.meal); return; } S.add.meal = el.dataset.meal; if (S.add.view === 'search') document.querySelectorAll('#sheet .chip[data-meal]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.meal === S.add.meal))); else { const g = $('#amt'); if (g) S.add.g = num(g.value) || S.add.g; renderAdd(); } };
@@ -2395,7 +2664,9 @@ ACT.addEntry = () => {
   const A = S.add, it = A.item, g = num($('#amt').value);
   if (!(g > 0)){ toast('Укажи количество'); return; }
   const day = getDay(A.date);
-  day.entries.push({id:uid(), meal:A.meal, name:it.name, brand:it.brand || '', unit:it.unit || 'g', g:Math.round(g * 10) / 10, k:it.kcal, p:it.p, f:it.f, c:it.c, src:it.src, code:it.code || '', pid:it.pid || '', portions:(it.portions || []).slice(0, 3), t:Date.now()});
+  const en = {id:uid(), meal:A.meal, name:it.name, brand:it.brand || '', unit:it.unit || 'g', g:Math.round(g * 10) / 10, k:it.kcal, p:it.p, f:it.f, c:it.c, src:it.src, code:it.code || '', pid:it.pid || '', portions:(it.portions || []).slice(0, 3), t:Date.now()};
+  if (typeof it.fb === 'number'){ en.fb = it.fb; if (it.fbp) en.fbp = 1; }
+  day.entries.push(en);
   putDay(A.date, day);
   toast('Добавлено: ' + it.name + ', ' + fmtM(g) + ' ' + unitL(it));
   A.q = ''; A.view = 'search'; renderAdd();
@@ -2405,8 +2676,8 @@ ACT.newProduct = () => openForm({code:S.add.code || ((/^\d{8,14}$/.test(S.add.q.
 ACT.editItem = () => {
   const it = S.add.item;
   if (it.rc && it.src === 'my') return ACT.rcpEdit();
-  if (it.src === 'my'){ const p = DATA.products[it.pid]; openForm({id:p.id, name:p.name, brand:p.brand, code:p.code, unit:p.unit, kcal:p.kcal, p:p.p, f:p.f, c:p.c, pn:p.portions && p.portions[0] ? p.portions[0].n : '', pg:p.portions && p.portions[0] ? p.portions[0].g : null, src:p.src}); }
-  else openForm({name:it.name, brand:it.brand, code:it.code, unit:it.unit, kcal:it.kcal, p:it.p, f:it.f, c:it.c, pn:it.portions && it.portions[0] ? it.portions[0].n : '', pg:it.portions && it.portions[0] ? it.portions[0].g : null, src:it.src === 'off' ? 'off-fixed' : 'manual', note:'Поправь цифры по упаковке. Исправление сохранится у тебя и у подруг: дальше этот штрихкод у всех найдётся с новыми цифрами.'});
+  if (it.src === 'my'){ const p = DATA.products[it.pid]; openForm({id:p.id, name:p.name, brand:p.brand, code:p.code, unit:p.unit, kcal:p.kcal, p:p.p, f:p.f, c:p.c, fb:p.fb, pn:p.portions && p.portions[0] ? p.portions[0].n : '', pg:p.portions && p.portions[0] ? p.portions[0].g : null, src:p.src}); }
+  else openForm({name:it.name, brand:it.brand, code:it.code, unit:it.unit, kcal:it.kcal, p:it.p, f:it.f, c:it.c, fb:it.fb, pn:it.portions && it.portions[0] ? it.portions[0].n : '', pg:it.portions && it.portions[0] ? it.portions[0].g : null, src:it.src === 'off' ? 'off-fixed' : 'manual', note:'Поправь цифры по упаковке. Исправление сохранится у тебя и у подруг: дальше этот штрихкод у всех найдётся с новыми цифрами.'});
 };
 ACT.saveProduct = () => {
   const v = readPF(), pf = S.add.form;
@@ -2414,6 +2685,7 @@ ACT.saveProduct = () => {
   if (!(v.kcal >= 0)){ toast('Нужны калории на 100 ' + (v.unit === 'ml' ? 'мл' : 'г')); return; }
   const id = pf.id || ('p' + uid());
   const prod = {id, name:v.name, brand:v.brand, code:v.code, unit:v.unit, kcal:v.kcal, p:v.p, f:v.f, c:v.c, portions:v.pg > 0 ? [{n:v.pn || 'порция', g:v.pg}] : [], src:pf.src || 'manual', created:(pf.id && DATA.products[pf.id] && DATA.products[pf.id].created) || Date.now()};
+  if (v.fb != null) prod.fb = v.fb;
   putProduct(prod); if (prod.code) shareFix(prod); toast(prod.code ? 'Сохранено: подруги тоже увидят эти цифры' : 'Продукт сохранён'); pickItem(fromMy(prod));
 };
 ACT.deleteProduct = () => { const id = S.add.form.id; delete DATA.products[id]; persist('products', id, null); toast('Удалено из моих продуктов'); S.add.view = 'search'; renderAdd(); };
@@ -2424,13 +2696,15 @@ ACT.newRecipe = () => {
 };
 ACT.rcpFresh = () => { dropDraft(); S.add.draft = false; openRecipe({name:'', items:[], total:0, serv:0, share:true}); };
 ACT.rcpAddIng = () => { readRcp(); if (S.add.rcp.items.length >= RCP_MAX){ toast('В рецепте может быть до ' + RCP_MAX + ' ингредиентов'); return; } Object.assign(S.add, {mode:'rcp', view:'search', q:''}); renderAdd(); };
-ACT.rcpWater = () => { readRcp(); S.add.rcp.items.push({name:'Вода', brand:'', unit:'ml', g:1000, k:0, p:0, f:0, c:0}); saveDraft(); renderAdd(); const w = $('#rg-' + (S.add.rcp.items.length - 1)); if (w){ w.focus(); w.select(); } };
+ACT.rcpWater = () => { readRcp(); S.add.rcp.items.push({name:'Вода', brand:'', unit:'ml', g:1000, k:0, p:0, f:0, c:0, fb:0}); saveDraft(); renderAdd(); const w = $('#rg-' + (S.add.rcp.items.length - 1)); if (w){ w.focus(); w.select(); } };
 ACT.rcpBack = () => { S.add.mode = null; S.add.view = 'recipe'; renderAdd(); };
 ACT.rcpPut = () => {
   const A = S.add, it = A.item, g = num($('#amt').value);
   if (!(g > 0)){ toast('Укажи количество'); return; }
   if (it.pid && it.pid === A.rcp.id){ toast('Рецепт не может входить сам в себя'); return; }
-  A.rcp.items.push({name:it.name, brand:it.brand || '', unit:it.unit === 'ml' ? 'ml' : 'g', g:rnd1(g), k:it.kcal || 0, p:it.p || 0, f:it.f || 0, c:it.c || 0});
+  const ingr = {name:it.name, brand:it.brand || '', unit:it.unit === 'ml' ? 'ml' : 'g', g:rnd1(g), k:it.kcal || 0, p:it.p || 0, f:it.f || 0, c:it.c || 0};
+  if (typeof it.fb === 'number') ingr.fb = it.fb;
+  A.rcp.items.push(ingr);
   A.mode = null; A.q = ''; A.view = 'recipe'; saveDraft(); renderAdd();
   toast('В рецепте: ' + it.name + ', ' + fmtM(g) + ' ' + unitL(it));
 };
@@ -2495,17 +2769,17 @@ ACT.describeRun = async () => {
   S.add.ds = {text:txt, busy:true}; renderAdd();
   const prompt = 'Ты помогаешь вести дневник питания. Человек описал, что съел:\n"""' + txt.slice(0, 2000) + '"""\n\n' +
     'Разбей описание на отдельные продукты или блюда. Для каждого оцени вес в граммах (если вес не указан, возьми обычную порцию) и пищевую ценность на 100 г по справочным таблицам состава продуктов (USDA, таблицы Скурихина). Углеводы без клетчатки, как на европейских этикетках. Названия пиши по-русски, коротко.\n' +
-    'Ответь только JSON без пояснений: {"items":[{"name":"гречка варёная","grams":150,"kcal":110,"protein":4.2,"fat":1.1,"carbs":21.3}]} - kcal, protein, fat, carbs указаны на 100 г.';
+    'Ответь только JSON без пояснений: {"items":[{"name":"гречка варёная","grams":150,"kcal":110,"protein":4.2,"fat":1.1,"carbs":21.3,"fiber":2.7}]} - kcal, protein, fat, carbs, fiber (клетчатка, пищевые волокна) указаны на 100 г.';
   try {
     const res = await S.sample.json(prompt, {modelTier:'quick'});
-    const items = (res && Array.isArray(res.items) ? res.items : []).map(x => ({name:String(x.name || '').slice(0, 80), g:Number(x.grams) || 100, kcal:Number(x.kcal) || 0, p:Number(x.protein) || 0, f:Number(x.fat) || 0, c:Number(x.carbs) || 0})).filter(x => x.name && x.kcal >= 0);
+    const items = (res && Array.isArray(res.items) ? res.items : []).map(x => ({name:String(x.name || '').slice(0, 80), g:Number(x.grams) || 100, kcal:Number(x.kcal) || 0, p:Number(x.protein) || 0, f:Number(x.fat) || 0, c:Number(x.carbs) || 0, fb:Number(x.fiber) >= 0 && Number(x.fiber) <= 100 && x.fiber !== null && x.fiber !== '' ? Math.round(Number(x.fiber) * 10) / 10 : null})).filter(x => x.name && x.kcal >= 0);
     if (!S.add) return; S.add.ds = {text:txt, items};
   } catch(e){ if (!S.add) return; S.add.ds = {text:txt, err:sampleErr(e)}; }
   renderAdd();
 };
 ACT.describeAdd = () => {
   const D = S.add.ds, day = getDay(S.add.date); let n = 0;
-  D.items.forEach((x, i) => { if (!$('#ds-c' + i).checked) return; const g = num($('#ds-g' + i).value); if (!(g > 0)) return; day.entries.push({id:uid(), meal:S.add.meal, name:x.name, brand:'', unit:'g', g, k:x.kcal, p:x.p, f:x.f, c:x.c, src:'ai', code:'', pid:'', t:Date.now() + i}); n++; });
+  D.items.forEach((x, i) => { if (!$('#ds-c' + i).checked) return; const g = num($('#ds-g' + i).value); if (!(g > 0)) return; const en = {id:uid(), meal:S.add.meal, name:x.name, brand:'', unit:'g', g, k:x.kcal, p:x.p, f:x.f, c:x.c, src:'ai', code:'', pid:'', t:Date.now() + i}; if (x.fb != null) en.fb = x.fb; day.entries.push(en); n++; });
   if (n){ putDay(S.add.date, day); toast('Добавлено: ' + n + ' ' + plural(n, 'запись', 'записи', 'записей')); }
   closeSheet();
 };
@@ -2697,12 +2971,12 @@ CHG.labelFile = async el => {
   const code = S.add.view === 'notfound' ? S.add.code : '';
   Object.assign(S.add, {view:'busy', busyTitle:'Этикетка', busyText:'Claude читает таблицу пищевой ценности…'}); renderAdd();
   const prompt = 'На фото упаковка продукта с таблицей пищевой ценности. Найди значения на 100 г или на 100 мл. Если на 100 г нет, а есть на порцию и её вес, пересчитай на 100 г. Если энергия только в кДж, переведи в ккал (кДж / 4,184). Углеводы бери как написано на этикетке (без клетчатки). Цифры не придумывай.\n' +
-    'Ответь только JSON: {"readable":true,"name":"название по-русски, оригинал в скобках, если надпись не на русском","brand":"бренд или пусто","unit":"g или ml","kcal":0,"protein":0,"fat":0,"carbs":0,"portion_name":"название порции или пусто","portion_size":0}. Если таблицу не видно или не разобрать, верни {"readable":false}.';
+    'Ответь только JSON: {"readable":true,"name":"название по-русски, оригинал в скобках, если надпись не на русском","brand":"бренд или пусто","unit":"g или ml","kcal":0,"protein":0,"fat":0,"carbs":0,"fiber":null,"portion_name":"название порции или пусто","portion_size":0}. fiber - пищевые волокна (клетчатка) на 100 г, null, если на этикетке их нет. Если таблицу не видно или не разобрать, верни {"readable":false}.';
   try {
     const r = await S.sample.json(prompt, {images:[file], modelTier:'default'});
     if (!S.add) return;
     if (!r || r.readable === false || isNaN(Number(r.kcal))){ S.add.view = 'search'; renderAdd(); toast('Таблицу не разобрать. Сними ближе и при хорошем свете.'); return; }
-    const pf = {name:String(r.name || '').slice(0, 120), brand:String(r.brand || '').slice(0, 60), code, unit:r.unit === 'ml' ? 'ml' : 'g', kcal:Number(r.kcal), p:Number(r.protein) || 0, f:Number(r.fat) || 0, c:Number(r.carbs) || 0, pn:String(r.portion_name || '').slice(0, 30), pg:Number(r.portion_size) || null, src:'label'};
+    const pf = {name:String(r.name || '').slice(0, 120), brand:String(r.brand || '').slice(0, 60), code, unit:r.unit === 'ml' ? 'ml' : 'g', kcal:Number(r.kcal), p:Number(r.protein) || 0, f:Number(r.fat) || 0, c:Number(r.carbs) || 0, fb:r.fiber != null && r.fiber !== '' && Number(r.fiber) >= 0 ? Number(r.fiber) : null, pn:String(r.portion_name || '').slice(0, 30), pg:Number(r.portion_size) || null, src:'label'};
     const ch = checkMacros(pf);
     pf.note = ch.ok ? 'Цифры прочитаны с этикетки и сходятся между собой. Проверь название и сохрани.' : 'Цифры прочитаны, но калории не сходятся с БЖУ (выходит ' + ch.calc + ' ккал). Сверь с упаковкой перед сохранением.';
     pf.noteOk = ch.ok;
@@ -2711,7 +2985,7 @@ CHG.labelFile = async el => {
 };
 INP.q = el => { S.add.q = el.value; refreshResults(); };
 INP.amt = el => { S.add.g = num(el.value) || 0; $('#amt-sum').innerHTML = sumHTML(S.add.item, S.add.g); };
-INP.edg = el => { const day = DATA.days[S.edit.date], e = day.entries.find(x => x.id === S.edit.id); $('#ed-sum').innerHTML = sumHTML({kcal:e.k, p:e.p, f:e.f, c:e.c}, num(el.value) || 0); };
+INP.edg = el => { const day = DATA.days[S.edit.date], e = day.entries.find(x => x.id === S.edit.id); $('#ed-sum').innerHTML = sumHTML(entryIt(e), num(el.value) || 0); };
 INP.pf = () => updatePFCheck();
 INP.rcp = () => { readRcp(); updRcpSum(); };
 INP.rcpg = el => { const r = S.add.rcp, i = Number(el.dataset.i), x = r && r.items[i]; if (!x) return; x.g = num(el.value) > 0 ? rnd1(num(el.value)) : 0; const k = $('#rk-' + i); if (k) k.textContent = ingLine(x); updRcpSum(); saveDraft(); };
