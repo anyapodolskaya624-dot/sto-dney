@@ -1274,9 +1274,9 @@ function viewToday(){
   return `<section class="hero">${hero}${grid100(false)}</section>
   <div class="stack">
     <section class="card">${kcalCard(today)}</section>
-    <section class="card">${fiberCard(today)}</section>
     ${wcard}
     <section class="card"><h3>Еда</h3>${meals}</section>
+    <section class="card">${fiberCard(today)}</section>
     <section class="card"><h3>Чек-лист дня</h3>
       ${weighRow(d, day)}
       <div class="ck"><div><div class="lbl">Движение</div><div class="sub">план дня ${pm} мин, считается любая активность</div></div><div class="stepper"><b>${mv} мин</b><button data-act="actAdd" aria-label="Записать активность">+</button></div></div>
