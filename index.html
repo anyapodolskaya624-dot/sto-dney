@@ -2691,7 +2691,7 @@ function nyFrame(t){
   } catch(e){}
 }
 function nyGo(){ if (nyS.raf) return; if (nyLive()){ nySize(); nyS.last = performance.now(); } nyS.raf = requestAnimationFrame(nyFrame); }
-// Праздник за тренировку: снежинки и искры из-под надписи «Засчитано».
+// Праздник за тренировку: снежинки и искры из-под надписи о том, что тренировка засчитана.
 function nyParty(){ try { if (!nyOn() || nyCalm.matches) return; nySize(); nyBurst(nyS.w / 2, nyS.h - 120, 90, Math.min(460, nyS.h * .56), true); nyGo(); } catch(e){} }
 // Поздравление: один раз на телефоне, при первом открытии с 1 января.
 function nyHello(){
@@ -2975,7 +2975,7 @@ ACT.foodDate = el => { const nd = addDays(S.foodDate, Number(el.dataset.d)); if 
 ACT.water = el => { const date = todayIso(), day = getDay(date); day.water = Math.max(0, (day.water || 0) + Number(el.dataset.d)); putDay(date, day); };
 ACT.startWorkout = () => { const d = cday(todayIso()); startPlayer(buildSession(Math.max(1, Math.min(100, d))), todayIso()); };
 ACT.startMorning = () => startPlayer(buildSession(1, 'morning'), todayIso());
-ACT.markDone = () => { const d = cday(todayIso()), p = dayPlan(Math.max(1, Math.min(100, d))); saveWorkout(todayIso(), 'full', p.kind, 0, {title:p.title}); toast('Тренировка отмечена'); };
+ACT.markDone = () => { const d = cday(todayIso()), p = dayPlan(Math.max(1, Math.min(100, d))); saveWorkout(todayIso(), 'full', p.kind, 0, {title:p.title}); toast('Тренировка отмечена'); nyParty(); };
 ACT.startPick = el => { const d = Math.max(1, Math.min(100, cday(todayIso()))); startPlayer(buildSession(d, el.dataset.k), todayIso()); };
 ACT.actAdd = () => openActivity(todayIso());
 ACT.actPick = el => { const A = S.act; A.type = el.dataset.type; A.view = 'form'; A.vals = {}; renderAct(); };
@@ -3017,6 +3017,7 @@ ACT.actSave = () => {
   const after = workoutLevel(DATA.days[date]);
   closeSheet();
   toast(after === 'full' && before !== 'full' ? 'Записано. Тренировка ' + (date === todayIso() ? 'дня' : fmtDate(date)) + ' засчитана' : date === todayIso() ? 'Записано' : 'Записано на ' + fmtDate(date));
+  if (after === 'full' && before !== 'full') nyParty();
 };
 ACT.actDel = () => {
   const A = S.act, day = getDay(A.date);
