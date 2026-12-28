@@ -480,13 +480,17 @@ table.t th{font-size:12px;color:var(--muted);font-weight:800}
 .preview b{font-family:var(--font-display)}
 @media (max-width:360px){ .wd{font-size:10px} }
 @media (max-width:340px){ .kc{grid-template-columns:1fr;justify-items:center} .mbs{width:100%} .quick{grid-template-columns:repeat(2,1fr)} .stats{grid-template-columns:repeat(2,1fr)} .pcts{grid-template-columns:repeat(2,1fr)} }
-/* Новый год: гирлянда под шапкой, снег и искры на прозрачном слое поверх экрана, поздравление. */
+/* Новый год: гирлянда под шапкой, снег на слое позади карточек, искры и салют на слое поверх экрана, поздравление.
+   ny-over - карточка с кругом калорий: её фон лежит под снегом, поэтому снежинки на ней видны, но цифры не закрывают. */
 .ny-gar{height:42px;margin-bottom:2px;overflow:hidden;pointer-events:none}
 .ny-gar svg{display:block}
 .ny-bulb{animation:nytw 2.4s ease-in-out infinite}
 @keyframes nytw{0%,100%{opacity:1}50%{opacity:.28}}
 .ny-cv{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:25}
 .ny-cv.hi{z-index:55}
+.ny-cv.back{z-index:-1}
+.ny-over{position:relative;background:none}
+.ny-over::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--surface);z-index:-2}
 .ny-hi{position:fixed;inset:0;z-index:50;background:rgba(3,8,6,.95);color:#F4FBF7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;font-family:var(--font-display);font-weight:700}
 .ny-hi b{font-size:54px;line-height:1.1;color:#F0BC44}
 .ny-hi span{font-size:24px;line-height:1.3}
@@ -515,6 +519,7 @@ table.t th{font-size:12px;color:var(--muted);font-weight:800}
 <div id="scan-root"></div>
 <div id="toast-root"></div>
 <div id="ny-root"></div>
+<canvas class="ny-cv back" id="ny-back" aria-hidden="true" hidden></canvas>
 <canvas class="ny-cv" id="ny-cv" aria-hidden="true" hidden></canvas>
 
 <script src="config.js"></script>
@@ -1347,7 +1352,7 @@ function viewToday(){
   const water = day && day.water || 0, mv = moveMin(day, d), pm = planMinutes(d);
   return `<section class="hero">${hero}${grid100(false)}</section>
   <div class="stack">
-    <section class="card">${kcalCard(today)}</section>
+    <section class="card ny-over">${kcalCard(today)}</section>
     ${wcard}
     <section class="card"><h3>Еда</h3>${meals}</section>
     <section class="card">${fiberCard(today)}</section>
@@ -2601,13 +2606,14 @@ function viewTeam(){
     ${mine}${badges}${rules}</div>`;
 }
 
-/* ---------- новогоднее настроение: снег и гирлянда на «Сегодня», салют с 1 января, праздник за тренировку ----------
+/* ---------- новогоднее настроение: снег и гирлянда на пяти вкладках, салют с 1 января, праздник за тренировку ----------
    Только украшение: любая ошибка здесь глушится, чтобы не помешать дневнику. После NY.to всё исчезает само. */
 const NY = {from:'2026-12-28', day:'2027-01-01', to:'2027-01-14', year:'2027'};
+const NY_TABS = ['today','food','sport','progress','team'];
 const NY_COL = ['#F2555A','#F6C445','#45C97F','#5B9BFF','#F27DB8'];
 const nyCalm = window.matchMedia('(prefers-reduced-motion: reduce)'), nyNight = window.matchMedia('(prefers-color-scheme: dark)');
 const nyR = (a, b) => a + Math.random() * (b - a);
-const nyS = {snow:false, flakes:[], sparks:[], boom:[], raf:0, last:0, w:0, h:0, g:null, garW:0};
+const nyS = {snow:false, flakes:[], sparks:[], boom:[], raf:0, last:0, w:0, h:0, g:null, b:null, garW:0};
 function nySeason(){ const d = todayIso(); return d >= NY.from && d <= NY.to; }
 function nyOn(){ if (!nySeason()) return false; try { return localStorage.getItem('sto-ny') !== 'off'; } catch(e){ return true; } }
 function nyBlock(){
@@ -2619,11 +2625,11 @@ function nyBusy(){ return !!(P || SC || $('#sheet')); }
 // Вызывается после каждой отрисовки экрана: решает, что показать сейчас.
 function nySync(){
   try {
-    const on = nyOn(), home = on && S.ready && !!S.profile && !$('#tabs').hidden && S.tab === 'today';
-    nyGarland(home);
-    nyS.snow = home && !nyCalm.matches;
+    const on = nyOn(), show = on && S.ready && !!S.profile && !$('#tabs').hidden && NY_TABS.includes(S.tab);
+    nyGarland(show);
+    nyS.snow = show && !nyCalm.matches;
     if (!on){ nyS.sparks = []; nyS.boom = []; nyClose(); }
-    if (home && todayIso() >= NY.day && !nyBusy() && location.hash.indexOf('#r=') === -1) nyHello();
+    if (show && S.tab === 'today' && todayIso() >= NY.day && !nyBusy() && location.hash.indexOf('#r=') === -1) nyHello();
     nyGo();
   } catch(e){}
 }
@@ -2639,12 +2645,13 @@ function nyGarland(show){
   }
   el.innerHTML = `<svg width="${w}" height="42" viewBox="0 0 ${w} 42"><path d="${d}" fill="none" stroke="var(--muted)" stroke-width="1.6"/>${b}</svg>`;
 }
-// Слой для снега по размеру экрана.
+// Два слоя по размеру экрана: b - снег позади карточек, g - искры и салют поверх всего.
 function nySize(){
-  const c = $('#ny-cv'), w = window.innerWidth, h = window.innerHeight; c.hidden = false;
+  const w = window.innerWidth, h = window.innerHeight;
   if (nyS.g && w === nyS.w && h === nyS.h) return;
   const k = Math.min(2, window.devicePixelRatio || 1);
-  c.width = Math.round(w * k); c.height = Math.round(h * k); nyS.g = c.getContext('2d'); nyS.g.setTransform(k, 0, 0, k, 0, 0);
+  const layer = id => { const c = $(id); c.width = Math.round(w * k); c.height = Math.round(h * k); const x = c.getContext('2d'); x.setTransform(k, 0, 0, k, 0, 0); return x; };
+  nyS.g = layer('#ny-cv'); nyS.b = layer('#ny-back');
   const n = Math.min(80, Math.max(24, Math.round(w * h / 6200)));
   nyS.flakes = Array.from({length:n}, (_, i) => (nyS.flakes[i] && nyS.flakes[i].x < w) ? nyS.flakes[i] : {x:nyR(0, w), y:nyR(0, h), r:nyR(1.3, 5), v:nyR(16, 38), p:nyR(0, 6), a:nyR(0, 3)});
   nyS.w = w; nyS.h = h;
@@ -2661,11 +2668,15 @@ function nyBurst(x, y, n, speed, ice){
 function nyDraw(dt){
   const g = nyS.g, w = nyS.w, h = nyS.h, th = getTheme(), hi = !!$('.ny-hi');
   const ice = hi || th === 'dark' || (th === 'auto' && nyNight.matches) ? '#FFFFFF' : '#7FA8D0';
-  g.clearRect(0, 0, w, h);
+  // Во время поздравления снег идёт поверх тёмного фона, в остальное время - позади карточек.
+  const b = hi ? g : nyS.b, top = hi || nyS.sparks.length > 0 || nyS.boom.length > 0;
+  $('#ny-cv').hidden = !top; $('#ny-back').hidden = !nyS.snow || hi;
+  if (top) g.clearRect(0, 0, w, h);
+  if (b !== g) b.clearRect(0, 0, w, h);
   if (nyS.snow) nyS.flakes.forEach(f => {
     f.y += f.v * dt; f.p += dt; f.a += dt * .4; f.x += Math.sin(f.p) * 9 * dt; if (f.y > h + 8){ f.y = -8; f.x = nyR(0, w); }
-    g.globalAlpha = .3 + f.r * .09; g.fillStyle = g.strokeStyle = ice;
-    if (f.r > 3) nyStar(g, f.x, f.y, f.r * 1.25, f.a); else { g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); }
+    b.globalAlpha = .3 + f.r * .09; b.fillStyle = b.strokeStyle = ice;
+    if (f.r > 3) nyStar(b, f.x, f.y, f.r * 1.25, f.a); else { b.beginPath(); b.arc(f.x, f.y, f.r, 0, 7); b.fill(); }
   });
   nyS.boom = nyS.boom.filter(q => { q.t -= dt; if (q.t > 0) return true; nyBurst(q.x * w, q.y * h, 46, 150, false); return false; });
   const k = Math.pow(.32, dt);
@@ -2685,7 +2696,7 @@ function nyFrame(t){
     // Под открытым окном, тренировкой или сканером снег замирает, чтобы не тратить батарею.
     // closeSheet, closePlayer и closeScanner его снова запускают.
     if (nyLive() && nyBusy()) return;
-    if (!nyLive()){ $('#ny-cv').hidden = true; return; }
+    if (!nyLive()){ $('#ny-cv').hidden = $('#ny-back').hidden = true; return; }
     const dt = Math.min(.05, Math.max(0, (t - nyS.last) / 1000)); nyS.last = t; nyDraw(dt);
     nyS.raf = requestAnimationFrame(nyFrame);
   } catch(e){}
